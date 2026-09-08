@@ -56,18 +56,7 @@ export default function Localizacao() {
                             {u.bairro} · CEP {BAR.cep}
                           </p>
                         ) : (
-                          <p className="mt-1 leading-relaxed text-cream/70">
-                            Nossa segunda casa em {u.bairro}. Endereço e programação no{' '}
-                            <a
-                              href={BAR.instagram}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-brand-2 underline underline-offset-4 transition-colors duration-200 hover:text-cream"
-                            >
-                              Instagram
-                            </a>
-                            .
-                          </p>
+                          <p className="mt-1 leading-relaxed text-cream/70">R. Milton Viêra Pinto, 21</p>
                         )}
                       </div>
                     ))}

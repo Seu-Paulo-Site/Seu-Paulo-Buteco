@@ -1,24 +1,16 @@
 import type { Metadata, Viewport } from 'next';
-import { Anton, DM_Mono, Inter } from 'next/font/google';
+import localFont from 'next/font/local';
 import '@/app/globals.css';
 
-const anton = Anton({
-  subsets: ['latin'],
-  weight: '400',
-  variable: '--font-anton',
+const cheapPine = localFont({
+  src: './assets/fonts/primeira.ttf',
+  variable: '--font-cheap-pine',
   display: 'swap',
 });
 
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
-});
-
-const dmMono = DM_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-dm-mono',
+const nitti = localFont({
+  src: './assets/fonts/segunda.ttf',
+  variable: '--font-nitti',
   display: 'swap',
 });
 
@@ -62,7 +54,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${anton.variable} ${inter.variable} ${dmMono.variable}`}>
+    <html lang="pt-BR" className={`${cheapPine.variable} ${nitti.variable}`}>
       <body className="min-h-screen bg-ink text-cream antialiased">
         <a
           href="#conteudo"

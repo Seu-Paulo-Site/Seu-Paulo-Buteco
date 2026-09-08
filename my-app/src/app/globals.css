@@ -24,9 +24,9 @@
   /* Âmbar do chope, usado com parcimônia */
   --color-amber: #d9a441;
 
-  --font-display: var(--font-anton), "Arial Narrow", system-ui, sans-serif;
-  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-dm-mono), ui-monospace, "SFMono-Regular", monospace;
+  --font-display: var(--font-cheap-pine), "Arial Narrow", system-ui, sans-serif;
+  --font-sans: var(--font-nitti), ui-monospace, "SFMono-Regular", monospace;
+  --font-mono: var(--font-nitti), ui-monospace, "SFMono-Regular", monospace;
 }
 
 @layer base {
@@ -73,7 +73,7 @@
 }
 
 @layer components {
-  /* Título de exibição — Anton, caixa alta, bem apertado */
+  /* Título de exibição — Cheap Pine, caixa alta, bem apertado */
   .display {
     font-family: var(--font-display);
     text-transform: uppercase;
