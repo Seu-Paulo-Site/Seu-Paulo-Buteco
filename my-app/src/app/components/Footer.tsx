@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { Instagram, MessageCircle } from 'lucide-react';
-import { BAR, DIAS, NAV, ORDEM_SEMANA, faixaDoDia } from '@/app/lib/bar';
+import { BAR, DIAS, ORDEM_SEMANA, faixaDoDia } from '@/app/lib/bar';
 
 export default function Footer() {
   const abertos = ORDEM_SEMANA.map((i) => ({ ...DIAS[i], i })).filter((d) => d.janela);
@@ -8,7 +8,7 @@ export default function Footer() {
   return (
     <footer className="border-t border-cream/10 bg-ink-2 px-5 pt-20 pb-10 sm:px-8">
       <div className="mx-auto max-w-7xl">
-        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr]">
           <div>
             <Image
               src="/logo-light.png"
@@ -43,22 +43,6 @@ export default function Footer() {
               </a>
             </div>
           </div>
-
-          <nav aria-label="Rodapé">
-            <h2 className="eyebrow text-cream/35">Navegue</h2>
-            <ul className="mt-5 space-y-3">
-              {NAV.map((item) => (
-                <li key={item.href}>
-                  <a
-                    href={item.href}
-                    className="text-sm text-cream/65 transition-colors duration-200 hover:text-cream"
-                  >
-                    {item.nome}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
 
           <div>
             <h2 className="eyebrow text-cream/35">Aberto</h2>
