@@ -387,8 +387,6 @@
     height: 44px;
     width: auto;
     max-width: 180px;
-    /* a assinatura é salva em creme sobre transparente; na folha ela vira tinta de caneta */
-    filter: brightness(0) saturate(100%) invert(14%) sepia(38%) saturate(2400%) hue-rotate(205deg) brightness(70%);
   }
 
   /* ---------- Bottom sheet ---------- */

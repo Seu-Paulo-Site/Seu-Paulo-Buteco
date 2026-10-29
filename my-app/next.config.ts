@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   // Seu Paulo Empresas (/firma): pacotes com binário nativo ou fontes próprias rodam
   // direto no Node, sem passar pelo bundler.
   serverExternalPackages: ["@node-rs/argon2", "@react-pdf/renderer", "exceljs"],
+  // A logo colorida entra nos PDFs (fechamento e folha do dia), lida do disco no servidor.
+  outputFileTracingIncludes: { "/firma/**": ["./public/logo.png"] },
 
   // A foto do cadastro chega já reduzida (~30 KB), mas em base64 dentro do form.
   experimental: {

@@ -1,5 +1,6 @@
 import { asc, sql } from 'drizzle-orm';
 import type { Metadata } from 'next';
+import { exigir } from '@/firma/lib/auth';
 import Link from 'next/link';
 import { decidirEmpresa } from '@/firma/acoes/admin';
 import { db } from '@/firma/db';
@@ -21,6 +22,7 @@ const STATUS = {
 };
 
 export default async function Empresas() {
+  await exigir('admin');
   const m = momento();
   const { inicio, fim } = limitesDoMes(m.competencia);
   const [lista, totais] = await Promise.all([
