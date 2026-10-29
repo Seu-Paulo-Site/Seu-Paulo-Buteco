@@ -1,6 +1,7 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import * as schema from './schema';
+import { sslPara } from './ssl';
 
 // Em dev o Next recarrega módulos a cada edição; sem isto cada reload abriria um pool novo.
 const global_ = globalThis as unknown as { firmaPool?: Pool };
@@ -12,13 +13,7 @@ function criarPool() {
     connectionString: url,
     // Serverless: poucas conexões por instância; o pooler do Supabase segura o resto.
     max: process.env.NODE_ENV === 'production' ? 3 : 10,
-    // Supabase assina o certificado com CA própria. Com DATABASE_CA_CERT (o .crt que o
-    // painel do Supabase oferece) a conexão é verificada; sem ele, só cifrada.
-    ssl: url.includes('localhost')
-      ? undefined
-      : process.env.DATABASE_CA_CERT
-        ? { ca: process.env.DATABASE_CA_CERT }
-        : { rejectUnauthorized: false },
+    ssl: sslPara(url),
   });
 }
 
