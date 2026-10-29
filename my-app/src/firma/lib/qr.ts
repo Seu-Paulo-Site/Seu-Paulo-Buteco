@@ -1,6 +1,7 @@
 import 'server-only';
 import { randomBytes } from 'node:crypto';
 import { hmac, iguais } from './cripto';
+import { agora as relogio } from './tempo';
 
 /**
  * QR do funcionário: SP1.<funcionário>.<janela>.<nonce>.<assinatura>
@@ -29,7 +30,7 @@ export function gerarToken(funcionarioId: string, janela: number): string {
   return `${corpo}.${assinar(corpo)}`;
 }
 
-export function gerarLote(funcionarioId: string, agora = Date.now(), quantidade = 20) {
+export function gerarLote(funcionarioId: string, agora = relogio().getTime(), quantidade = 20) {
   const primeira = Math.floor(agora / JANELA_MS);
   return Array.from({ length: quantidade }, (_, i) => {
     const janela = primeira + i;
@@ -42,7 +43,7 @@ export type LeituraQr =
   | { ok: false; motivo: 'qr_invalido' | 'qr_expirado' };
 
 /** `quando` é o instante da leitura (no modo offline, a hora em que o tablet leu). */
-export function lerToken(token: string, quando = Date.now()): LeituraQr {
+export function lerToken(token: string, quando = relogio().getTime()): LeituraQr {
   const partes = token.trim().split('.');
   if (partes.length !== 5 || partes[0] !== 'SP1') return { ok: false, motivo: 'qr_invalido' };
   const corpo = partes.slice(0, 4).join('.');

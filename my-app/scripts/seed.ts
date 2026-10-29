@@ -23,7 +23,7 @@ async function main() {
   const s = await import('../src/firma/db/schema');
   const { hashSenha } = await import('../src/firma/lib/senha');
   const { cifrar, hashCpf, sha256 } = await import('../src/firma/lib/cripto');
-  const { momento, somarDias, diaDaSemana, competenciaAnterior, limitesDoMes } = await import('../src/firma/lib/tempo');
+  const { agora: relogio, momento, somarDias, diaDaSemana, competenciaAnterior, limitesDoMes } = await import('../src/firma/lib/tempo');
   const { janelaDoDia } = await import('../src/firma/lib/regras');
 
   if (process.env.NODE_ENV === 'production' || !/localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL ?? '')) {
@@ -38,7 +38,7 @@ async function main() {
   await db.execute(sql`TRUNCATE auditoria, avaliacoes, refeicoes, confirmacoes, convidados, fechamentos, pratos_do_dia,
     sessoes, links, limites, funcionarios, usuarios, tablets, arquivos, empresas RESTART IDENTITY CASCADE`);
 
-  const agora = new Date();
+  const agora = relogio();
   const m = momento(agora);
   const hojeData = m.data;
   const inicioHistorico = limitesDoMes(competenciaAnterior(m.competencia)).inicio;
