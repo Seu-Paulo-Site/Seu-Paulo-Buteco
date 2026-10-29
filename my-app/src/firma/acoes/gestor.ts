@@ -21,6 +21,9 @@ import { gerarCodigoConvite } from '../servicos/empresas';
 async function gestor() {
   const u = await exigir('gestor');
   if (!u.empresaId) throw new Error('Gestor sem empresa');
+  // Empresa em análise, recusada ou pausada não mexe em nada (a tela já esconde; aqui é a garantia).
+  const [e] = await db.select({ status: empresas.status }).from(empresas).where(eq(empresas.id, u.empresaId));
+  if (e?.status !== 'ativa') throw new Error('Empresa não está ativa');
   return { ...u, empresaId: u.empresaId };
 }
 
@@ -204,12 +207,16 @@ function lerCsv(texto: string): string[][] {
   for (let i = 0; i < texto.length; i++) {
     const c = texto[i];
     if (aspas) {
-      if (c === '"' && texto[i + 1] === '"') (campo += '"'), i++;
-      else if (c === '"') aspas = false;
+      if (c === '"' && texto[i + 1] === '"') {
+        campo += '"'; // aspas duplas dentro de campo entre aspas
+        i++;
+      } else if (c === '"') aspas = false;
       else campo += c;
     } else if (c === '"') aspas = true;
-    else if (c === sep) atual.push(campo), (campo = '');
-    else if (c === '\n' || c === '\r') {
+    else if (c === sep) {
+      atual.push(campo);
+      campo = '';
+    } else if (c === '\n' || c === '\r') {
       if (c === '\r' && texto[i + 1] === '\n') i++;
       atual.push(campo);
       linhas.push(atual);

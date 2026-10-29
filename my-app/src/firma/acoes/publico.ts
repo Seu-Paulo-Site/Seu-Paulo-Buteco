@@ -1,7 +1,6 @@
 'use server';
 
 import { and, eq, sql } from 'drizzle-orm';
-import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { db } from '../db';
@@ -12,6 +11,7 @@ import { cifrar, hashCpf, hmac } from '../lib/cripto';
 import { enviarEmail, urlPublica } from '../lib/email';
 import { cnpjValido, cpfValido, soDigitos } from '../lib/formatos';
 import { lerImagem } from '../lib/imagem';
+import { ipDoCliente } from '../lib/ip';
 import { lerLink } from '../lib/links';
 import { dentroDoLimite, zerarLimite } from '../lib/limite';
 import type { Estado } from '../ui/Formulario';
@@ -26,10 +26,7 @@ const senhaSchema = z
 
 const primeiroErro = (e: z.ZodError) => e.issues[0]?.message ?? 'Confere os dados e tenta de novo.';
 
-async function ip() {
-  const h = await headers();
-  return (h.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'local';
-}
+const ip = ipDoCliente;
 
 /* ------------------------------------------------------------------ entrar */
 
@@ -54,10 +51,8 @@ export async function entrar(_: Estado, dados: FormData): Promise<Estado> {
     .where(porCpf ? eq(usuarios.cpfHash, hashCpf(digitos)) : eq(usuarios.email, identificador.toLowerCase()));
 
   const certo = await conferirSenha(u?.senhaHash ?? null, senha);
-  if (!u || !certo) {
-    if (u && !u.senhaHash) return { erro: 'Sua conta ainda não foi ativada. Use o link de ativação que a empresa te mandou.' };
-    return { erro: 'CPF/e-mail ou senha não conferem.' };
-  }
+  // Mesma resposta para CPF inexistente, senha errada e conta sem senha: não revela quem tem cadastro.
+  if (!u || !certo) return { erro: 'CPF/e-mail ou senha não conferem.' };
   if (!u.ativo) return { erro: 'Esse acesso está desativado. Fale com o RH da sua empresa.' };
 
   await zerarLimite(chaveConta);

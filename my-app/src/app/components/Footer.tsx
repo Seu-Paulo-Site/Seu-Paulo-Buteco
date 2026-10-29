@@ -42,6 +42,13 @@ export default function Footer() {
                 <MessageCircle size={17} aria-hidden="true" />
               </a>
             </div>
+
+            <a
+              href="/firma"
+              className="mt-7 inline-block text-sm text-cream/55 underline-offset-4 transition-colors duration-200 hover:text-cream hover:underline"
+            >
+              Sua empresa almoça aqui? Conheça o Seu Paulo Empresas
+            </a>
           </div>
 
           <div>
