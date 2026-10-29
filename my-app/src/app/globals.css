@@ -24,6 +24,15 @@
   /* Âmbar do chope, usado com parcimônia */
   --color-amber: #d9a441;
 
+  /* Seu Paulo Empresas (/firma): a única cor que não vem da logo. Verde-folha,
+     puxado para o oliva para conversar com o creme e o vermelho. Só existe para
+     dizer "liberado" no balcão. Creme sobre --color-ok passa AA (4,6:1, e no balcão o texto é enorme);
+     --color-ok-2 sobre tinta passa AA (9,6:1). Vermelho da marca sobre tinta não
+     passa para texto pequeno (3,3:1): erro escrito usa creme, e o vermelho vai na borda ou no ícone. */
+  --color-ok: #3f7a4a;
+  --color-ok-2: #9cc47e;
+  --color-ok-deep: #2b5634;
+
   --font-display: var(--font-anton), "Arial Narrow", system-ui, sans-serif;
   --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-dm-mono), ui-monospace, "SFMono-Regular", monospace;

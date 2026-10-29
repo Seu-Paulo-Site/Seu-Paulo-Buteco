@@ -1,0 +1,21 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "buteco-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "--port", "3117"],
+      "cwd": "my-app",
+      "port": 3117,
+      "autoPort": false
+    },
+    {
+      "name": "firma-db",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "db:local"],
+      "cwd": "my-app",
+      "port": 5433,
+      "autoPort": false
+    }
+  ]
+}

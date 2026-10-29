@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Seu Paulo Empresas
+.env*
+!.env.example
+/.firma-pg/
+/test-results/
+/playwright-report/
+/e2e/.auth/
+/e2e/telas/

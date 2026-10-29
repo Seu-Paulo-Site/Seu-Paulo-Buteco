@@ -5,6 +5,34 @@ const nextConfig: NextConfig = {
   // Tira a bolinha do Next que fica sobre a página em desenvolvimento.
   devIndicators: false,
 
+  // Há um package-lock.json na pasta do usuário; sem isto o Next acha que a raiz é lá.
+  outputFileTracingRoot: __dirname,
+
+  // Seu Paulo Empresas (/firma): pacotes com binário nativo ou fontes próprias rodam
+  // direto no Node, sem passar pelo bundler.
+  serverExternalPackages: ["@node-rs/argon2", "@react-pdf/renderer", "exceljs"],
+
+  // A foto do cadastro chega já reduzida (~30 KB), mas em base64 dentro do form.
+  experimental: {
+    serverActions: { bodySizeLimit: "3mb" },
+  },
+
+  async headers() {
+    return [
+      {
+        source: "/firma/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "same-origin" },
+          // Câmera só para o leitor de QR do balcão, e só nesta origem.
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
+          { key: "Cache-Control", value: "private, no-store" },
+        ],
+      },
+    ];
+  },
+
   webpack(config) {
     config.resolve.alias = {
       ...(config.resolve.alias || {}),
