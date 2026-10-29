@@ -4,6 +4,15 @@
  */
 export const FUSO = 'America/Sao_Paulo';
 
+/**
+ * Agora. Nos testes de ponta a ponta o relógio é fixado com FIRMA_AGORA (uma quarta
+ * ao meio-dia) para o balcão ter horário de almoço. Em produção a variável é ignorada.
+ */
+export function agora(): Date {
+  const fixo = process.env.NODE_ENV !== 'production' ? process.env.FIRMA_AGORA : undefined;
+  return fixo ? new Date(fixo) : new Date();
+}
+
 export type Momento = {
   /** AAAA-MM-DD */
   data: string;
@@ -28,7 +37,7 @@ const formatador = new Intl.DateTimeFormat('en-CA', {
 
 const SEMANA = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-export function momento(quando: Date = new Date()): Momento {
+export function momento(quando: Date = agora()): Momento {
   const p = Object.fromEntries(formatador.formatToParts(quando).map((x) => [x.type, x.value]));
   const data = `${p.year}-${p.month}-${p.day}`;
   return {

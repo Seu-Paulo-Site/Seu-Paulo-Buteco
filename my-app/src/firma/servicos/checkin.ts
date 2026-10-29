@@ -14,7 +14,7 @@ import {
 import { auditar } from '../lib/auditoria';
 import { lerToken } from '../lib/qr';
 import { avaliarConvidado, avaliarFuncionario, MENSAGENS, type Motivo } from '../lib/regras';
-import { horaDe, limitesDoMes, momento } from '../lib/tempo';
+import { agora as relogio, horaDe, limitesDoMes, momento } from '../lib/tempo';
 
 export type Alvo =
   | { tipo: 'qr'; token: string }
@@ -59,7 +59,7 @@ const bloqueado = (motivo: Motivo, pessoa?: Pessoa, mensagem = MENSAGENS[motivo]
 
 /** Itens da fila offline valem pela hora da leitura, dentro de uma janela razoável. */
 function instanteDaLeitura(p: Pick<Pedido, 'offline' | 'capturadaEm' | 'agora'>): Date {
-  const agora = p.agora ?? new Date();
+  const agora = p.agora ?? relogio();
   if (!p.offline || !p.capturadaEm) return agora;
   const diff = agora.getTime() - p.capturadaEm.getTime();
   return diff >= -120_000 && diff <= 48 * 3600_000 ? p.capturadaEm : agora;
@@ -192,7 +192,7 @@ async function avaliar(tx: DbOuTx, alvo: Alvo, quando: Date, travar: boolean): P
 }
 
 /** Só confere, não grava nada. É o que pinta a tela de verde ou vermelho antes da assinatura. */
-export async function conferir(alvo: Alvo, agora = new Date()): Promise<Resultado> {
+export async function conferir(alvo: Alvo, agora = relogio()): Promise<Resultado> {
   const a = await avaliar(db, alvo, agora, false);
   return a.ok ? { status: 'liberado', pessoa: a.pessoa } : a.resultado;
 }

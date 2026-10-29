@@ -25,7 +25,7 @@ export async function sair(page: Page) {
 export async function foto(page: Page, nome: string, inteira = true) {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForLoadState('networkidle');
-  await page.screenshot({ path: `e2e/telas/${nome}.png`, fullPage: inteira });
+  await page.screenshot({ path: `e2e/telas/${nome}.png`, fullPage: inteira, animations: 'disabled' });
 }
 
 /** CNPJ válido aleatório (para cadastrar empresas novas a cada rodada). */

@@ -8,6 +8,13 @@
       "when": 1793294994013,
       "tag": "0000_inicial",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793298031997,
+      "tag": "0001_busca_sem_acento",
+      "breakpoints": true
     }
   ]
 }
