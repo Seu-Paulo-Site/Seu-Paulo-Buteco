@@ -21,8 +21,9 @@ const PASSOS = [
   { titulo: 'O balcão confere e registra', texto: 'Verde, assina com o dedo, bom almoço. No fim do mês o fechamento sai pronto.' },
 ];
 
-export default async function Inicio() {
+export default async function Inicio({ searchParams }: { searchParams: Promise<{ excluido?: string }> }) {
   const u = await usuarioAtual();
+  const { excluido } = await searchParams;
   return (
     <div className="px-4 sm:px-8">
       <header className="mx-auto flex max-w-6xl items-center justify-between py-8">
@@ -38,6 +39,11 @@ export default async function Inicio() {
       </header>
 
       <main id="conteudo" className="mx-auto max-w-6xl">
+        {excluido && (
+          <p className="f-aviso-ok mb-6" role="status">
+            Pronto: seus dados pessoais foram apagados e o acesso foi encerrado. Obrigado por almoçar com a gente!
+          </p>
+        )}
         <section className="grid items-center gap-12 pt-6 pb-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pt-12">
           <div>
             <h1 className="f-titulo text-[clamp(3rem,8vw,6.25rem)]">
