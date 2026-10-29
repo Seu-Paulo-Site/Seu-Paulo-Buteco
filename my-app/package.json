@@ -12,7 +12,8 @@
     "db:migrate": "tsx scripts/migrar.ts",
     "db:seed": "tsx --conditions=react-server scripts/seed.ts",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "firma:admin": "tsx --conditions=react-server scripts/criar-admin.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",
@@ -57,6 +58,7 @@
     "vitest": "^5.0.5"
   },
   "overrides": {
-    "postcss": "$postcss"
+    "postcss": "$postcss",
+    "uuid": "^11.1.1"
   }
 }

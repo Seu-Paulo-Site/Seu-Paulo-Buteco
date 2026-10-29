@@ -1,19 +1,19 @@
 'use server';
 
 import { and, eq, gt, sql } from 'drizzle-orm';
-import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { db } from '../db';
 import { tablets } from '../db/schema';
 import { auditar } from '../lib/auditoria';
 import { gravarCookieTablet } from '../lib/auth';
 import { hmac, sha256, tokenAleatorio } from '../lib/cripto';
+import { ipDoCliente } from '../lib/ip';
 import { dentroDoLimite } from '../lib/limite';
 import type { Estado } from '../ui/Formulario';
 
 /** Pareia este aparelho como tablet do balcão, com o código de 6 dígitos gerado pelo restaurante. */
 export async function parearTablet(_: Estado, dados: FormData): Promise<Estado> {
-  const ip = ((await headers()).get('x-forwarded-for') ?? 'local').split(',')[0].trim();
+  const ip = await ipDoCliente();
   if (!(await dentroDoLimite(`parear:${hmac('limite', ip, 12)}`, 10, 900))) {
     return { erro: 'Muitas tentativas. Espera uns minutos e gera um código novo.' };
   }

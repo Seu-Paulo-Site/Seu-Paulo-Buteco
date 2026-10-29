@@ -26,7 +26,7 @@ export default async function Entrar() {
             Cadastre-se com o código da empresa
           </Link>
         </p>
-        <p>Esqueceu a senha? Peça um link novo para o RH da sua empresa.</p>
+        <p>Foi o RH que te cadastrou? Crie a senha pelo link que ele mandou. Esqueceu a senha? Peça um link novo para o RH.</p>
         <p>
           É do RH e a empresa ainda não é parceira?{' '}
           <Link href="/firma/cadastro/empresa" className="font-medium text-cream underline underline-offset-4">

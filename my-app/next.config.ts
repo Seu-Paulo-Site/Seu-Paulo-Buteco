@@ -30,6 +30,12 @@ const nextConfig: NextConfig = {
           // Câmera só para o leitor de QR do balcão, e só nesta origem.
           { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
           { key: "Cache-Control", value: "private, no-store" },
+          // CSP mínima, sem quebrar os scripts inline do Next: ninguém embute a página,
+          // formulários só postam aqui, nada de <object> nem <base> trocada.
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors 'none'; form-action 'self'; object-src 'none'; base-uri 'self'",
+          },
         ],
       },
     ];

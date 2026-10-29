@@ -57,6 +57,14 @@ export default function Footer() {
                   </a>
                 </li>
               ))}
+              <li>
+                <a
+                  href="/firma"
+                  className="text-sm text-cream/65 transition-colors duration-200 hover:text-cream"
+                >
+                  Almoço para empresas
+                </a>
+              </li>
             </ul>
           </nav>
 
