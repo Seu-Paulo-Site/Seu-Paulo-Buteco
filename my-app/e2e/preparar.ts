@@ -25,5 +25,7 @@ export default async function preparar() {
        SELECT f.id FROM funcionarios f JOIN usuarios u ON u.id = f.usuario_id WHERE u.nome = 'Ana Beatriz Costa')`,
     [dia],
   );
+  // A Horizonte aceita confirmação até 13h nos testes, para o "Vou almoçar hoje" aparecer ao meio-dia.
+  await pool.query(`UPDATE empresas SET confirmacao_ate = 780 WHERE codigo_convite = 'HRZ7K2'`);
   await pool.end();
 }
