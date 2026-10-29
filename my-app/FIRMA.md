@@ -80,26 +80,43 @@ Dados fictícios, só para o banco local.
 - **Cores:** as do site e da logo; a única nova é o verde-folha do "liberado" (`--color-ok`),
   documentada em `src/app/globals.css`.
 
-## Colocar no ar (Supabase + Vercel)
+## Produção (já configurado em 29/10/2026)
 
-1. Crie o projeto no Supabase. Em *Connect*, copie a string do **pooler em modo transaction**
-   (porta 6543) para `DATABASE_URL`. Opcional e recomendado: baixe o certificado e coloque o
-   conteúdo em `DATABASE_CA_CERT`.
-2. Rode as migrações apontando para o Supabase:
-   `DATABASE_URL="postgres://..." npx tsx scripts/migrar.ts`
-3. Na Vercel (mesmo projeto do site), configure `DATABASE_URL`, `FIRMA_SECRET` (novo, aleatório,
-   e guarde bem: trocá-lo invalida os CPFs cifrados), `FIRMA_URL=https://www.seupaulobuteco.com.br`,
-   `RESEND_API_KEY` e `FIRMA_EMAIL_REMETENTE`.
-4. No Resend, verifique o domínio `seupaulobuteco.com.br` (registros DNS) para o e-mail sair
-   como `nao-responda@seupaulobuteco.com.br`.
-5. Crie o primeiro acesso do restaurante (o seed não roda em produção):
-   `DATABASE_URL="postgres://..." FIRMA_SECRET="..." npm run firma:admin -- dono@seupaulobuteco.com.br "Paulo"`.
-   O comando mostra uma senha aleatória uma única vez. Os outros acessos você cria pelo painel,
-   em **Balcão e equipe**.
+- **Banco:** Supabase, projeto `seu-paulo-empresas` (ref `eidzxjvjrqgbbsglahck`), em São Paulo
+  (`sa-east-1`). A aplicação conecta pelo pooler em modo transaction (porta 6543); as migrações
+  rodam pelo modo session (porta 5432). TLS sempre verificado com a CA pública do Supabase
+  (`certs/supabase-root-2021.crt`).
+- **API REST do Supabase fechada:** RLS ligado em todas as tabelas, sem políticas, e sem
+  privilégios para `anon`/`authenticated` (migração `0002`). O sistema não usa essa API.
+- **Vercel:** projeto `seu-paulo-buteco` (o mesmo do site), funções em São Paulo (`gru1`,
+  em `vercel.json`). Variáveis só em Production: `DATABASE_URL`, `FIRMA_SECRET`, `FIRMA_URL`,
+  `FIRMA_EMAIL_REMETENTE`.
+- **Senhas e URLs de produção** ficam em `.env.supabase.local` (fora do git): senha do banco,
+  URLs, `FIRMA_SECRET` de produção e a senha inicial do primeiro acesso do restaurante.
+  **Guarde uma cópia do `FIRMA_SECRET_PROD` num gerenciador de senhas:** perder ou trocar esse
+  valor torna os CPFs cifrados ilegíveis.
+
+Nova migração em produção:
+
+```bash
+DATABASE_URL="<DATABASE_URL_MIGRACAO do .env.supabase.local>" npx tsx scripts/migrar.ts
+```
+
+Novo acesso de restaurante pela linha de comando (normalmente é pelo painel, em **Balcão e equipe**):
+
+```bash
+DATABASE_URL="<...>" FIRMA_SECRET="<...>" npm run firma:admin -- email@dominio "Nome"
+```
+
+### Falta para o e-mail sair de verdade
+
+Crie a conta no Resend, verifique o domínio `seupaulobuteco.com.br` (registros DNS) e adicione
+`RESEND_API_KEY` na Vercel (Production). Até lá, os e-mails (aprovação, convite, fechamento)
+só aparecem no log da Vercel, com destinatário e assunto.
 
 ## Pendências conhecidas
 
-- Deploy, Supabase e Resend dependem das suas contas (passos acima).
+- E-mail de verdade depende da conta no Resend (acima).
 - Pagamento online da fatura: só o status (aberto/enviado/pago); o campo `pagamento_ref` já
   existe para integrar Pix/boleto depois.
 - Fotos de funcionários do seed: não há (aparecem as iniciais). Fotos reais entram no cadastro.

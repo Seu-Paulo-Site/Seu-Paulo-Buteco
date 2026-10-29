@@ -3,11 +3,12 @@ import { config } from 'dotenv';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { Pool } from 'pg';
+import { sslPara } from '../src/firma/db/ssl';
 
 config({ path: '.env.local' });
 
 export async function migrar(url: string) {
-  const pool = new Pool({ connectionString: url, max: 1 });
+  const pool = new Pool({ connectionString: url, max: 1, ssl: sslPara(url) });
   await migrate(drizzle(pool), { migrationsFolder: 'drizzle' });
   await pool.end();
 }

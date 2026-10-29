@@ -15,6 +15,13 @@
       "when": 1793298031997,
       "tag": "0001_busca_sem_acento",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793307902554,
+      "tag": "0002_fechar_api_supabase",
+      "breakpoints": true
     }
   ]
 }
