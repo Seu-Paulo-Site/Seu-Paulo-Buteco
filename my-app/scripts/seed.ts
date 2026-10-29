@@ -308,7 +308,7 @@ async function main() {
 }
 
 /**
- * Gera uma "assinatura" PNG (creme sobre transparente, 240x80), igual ao que o
+ * Gera uma "assinatura" PNG (azul de caneta sobre transparente, 240x80), igual ao que o
  * balcão salva. Encoder PNG mínimo com zlib, sem dependência.
  */
 function assinaturaPng(rnd: () => number): Buffer {
@@ -326,9 +326,9 @@ function assinaturaPng(rnd: () => number): Buffer {
         if (xx < 0 || yy < 0 || xx >= W || yy >= H || d > 2) continue;
         const i = (yy * W + xx) * 4;
         const alfa = Math.round(255 * Math.min(1, 2 - d));
-        px[i] = 247;
-        px[i + 1] = 242;
-        px[i + 2] = 232;
+        px[i] = 29;
+        px[i + 1] = 42;
+        px[i + 2] = 92;
         px[i + 3] = Math.max(px[i + 3], alfa);
       }
   };

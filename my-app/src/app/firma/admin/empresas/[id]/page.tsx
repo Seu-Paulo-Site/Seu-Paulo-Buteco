@@ -1,5 +1,6 @@
 import { ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
+import { exigir } from '@/firma/lib/auth';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { decidirEmpresa, salvarEmpresa } from '@/firma/acoes/admin';
@@ -15,6 +16,7 @@ import Toggle from '@/firma/ui/Toggle';
 export const metadata: Metadata = { title: 'Configurar empresa' };
 
 export default async function ConfigEmpresa({ params }: { params: Promise<{ id: string }> }) {
+  await exigir('admin');
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const e = await empresa(id);

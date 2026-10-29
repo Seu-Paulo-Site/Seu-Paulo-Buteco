@@ -4,10 +4,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 're
 
 export type AssinaturaRef = { png: () => string | null; limpar: () => void };
 
-/**
- * Área para assinar com o dedo. Traço creme sobre transparente; na folha impressa
- * e no painel do RH ele aparece como tinta de caneta.
- */
+/** Área para assinar com o dedo. O traço é creme na tela e é salvo em azul de caneta. */
 const Assinatura = forwardRef<AssinaturaRef, { aoMudar?: (temTraco: boolean) => void }>(function Assinatura({ aoMudar }, ref) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const pontos = useRef(0);
@@ -76,7 +73,13 @@ const Assinatura = forwardRef<AssinaturaRef, { aoMudar?: (temTraco: boolean) => 
       const out = document.createElement('canvas');
       out.width = largura;
       out.height = Math.round((c.height / c.width) * largura);
-      out.getContext('2d')!.drawImage(c, 0, 0, out.width, out.height);
+      const ctx = out.getContext('2d')!;
+      ctx.drawImage(c, 0, 0, out.width, out.height);
+      // Na tela o traço é creme (aparece no verde); salvo, vira azul de caneta, que
+      // aparece na folha creme do painel e no PDF impresso.
+      ctx.globalCompositeOperation = 'source-in';
+      ctx.fillStyle = '#1d2a5c';
+      ctx.fillRect(0, 0, out.width, out.height);
       return out.toDataURL('image/png');
     },
     limpar: () => {
