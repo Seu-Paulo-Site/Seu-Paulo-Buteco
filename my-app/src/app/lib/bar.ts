@@ -19,25 +19,22 @@ export const BAR = {
   timeZone: 'America/Sao_Paulo',
 } as const;
 
-/**
- * A casa tem duas unidades em Betim (a bio do Instagram confirma: "2 unidades").
- * O endereço e os horários da segunda ainda não são públicos em lugar nenhum —
- * quando chegarem, é só preencher aqui que o site inteiro se atualiza.
- */
+const enderecoSeuPaulo2 = 'R. Milton Viêra Pinto, 21';
+
 export const UNIDADES = [
   {
-    nome: 'Seu Paulo',
-    apelido: 'A casa da Angola',
+    nome: 'Seu Paulo 1',
     endereco: BAR.endereco,
     bairro: BAR.bairro,
-    completo: true,
+    cep: BAR.cep,
+    maps: BAR.maps,
   },
   {
     nome: 'Seu Paulo 2',
-    apelido: 'A segunda casa',
-    endereco: null,
+    endereco: enderecoSeuPaulo2,
     bairro: 'Betim/MG',
-    completo: false,
+    cep: null,
+    maps: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${enderecoSeuPaulo2}, Angola, Betim - MG`)}`,
   },
 ] as const;
 
@@ -92,6 +89,21 @@ export const DIAS: Dia[] = [
 /** Ordem de leitura das listas: a semana do bar começa na segunda, não no domingo. */
 export const ORDEM_SEMANA = [1, 2, 3, 4, 5, 6, 0];
 
+const fechamentosExcepcionais = new Set(['2026-11-17']);
+const calendarioBetim = new Intl.DateTimeFormat('en-CA', {
+  timeZone: BAR.timeZone,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+export function dataEmBetim(agora = new Date()) {
+  const partes = calendarioBetim.formatToParts(agora);
+  const parte = (tipo: 'year' | 'month' | 'day') =>
+    partes.find(({ type }) => type === tipo)?.value;
+  return `${parte('year')}-${parte('month')}-${parte('day')}`;
+}
+
 export function formatarHora(minutos: number): string {
   const m = minutos % (24 * 60);
   if (m === 0) return '00h'; // fechamento na virada do dia
@@ -100,20 +112,34 @@ export function formatarHora(minutos: number): string {
   return min === 0 ? `${hora}h` : `${hora}h${String(min).padStart(2, '0')}`;
 }
 
-export function faixaDoDia(indice: number): string {
-  const j = DIAS[indice].janela;
+function somarDias(data: string, dias: number): string {
+  const calendario = new Date(data);
+  calendario.setUTCDate(calendario.getUTCDate() + dias);
+  return calendario.toISOString().slice(0, 10);
+}
+
+function janelaNaData(indice: number, data: string): Janela | null {
+  return fechamentosExcepcionais.has(data) ? null : DIAS[indice].janela;
+}
+
+export function faixaDoDia(indice: number, referencia?: string): string {
+  const diaDaReferencia = referencia ? new Date(referencia).getUTCDay() : 0;
+  const deslocamento = ORDEM_SEMANA.indexOf(indice) - ORDEM_SEMANA.indexOf(diaDaReferencia);
+  const j = referencia
+    ? janelaNaData(indice, somarDias(referencia, deslocamento))
+    : DIAS[indice].janela;
   return j ? `${formatarHora(j.abre)} às ${formatarHora(j.fecha)}` : 'Fechado';
 }
 
 /** Data/hora corrente no fuso do bar, independente do fuso de quem acessa. */
-function agoraEmBetim(): { dia: number; minutos: number } {
+function agoraEmBetim(agora: Date): { dia: number; minutos: number } {
   const partes = new Intl.DateTimeFormat('en-US', {
     timeZone: BAR.timeZone,
     weekday: 'short',
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
-  }).formatToParts(new Date());
+  }).formatToParts(agora);
 
   const obter = (tipo: Intl.DateTimeFormatPartTypes) =>
     partes.find((p) => p.type === tipo)?.value ?? '';
@@ -133,31 +159,34 @@ export type Status = {
   detalhe: string;
   /** Índice do dia da semana em Betim — usado para destacar a linha de hoje. */
   hoje: number;
+  data: string;
 };
 
-export function statusAgora(): Status {
-  const { dia, minutos } = agoraEmBetim();
+export function statusAgora(agora = new Date()): Status {
+  const { dia, minutos } = agoraEmBetim(agora);
+  const data = dataEmBetim(agora);
+  const calendario = { hoje: dia, data };
 
   // A casa pode estar aberta por causa da véspera (sexta e sábado viram o dia).
   const ontem = (dia + 6) % 7;
-  const janelaOntem = DIAS[ontem].janela;
+  const janelaOntem = janelaNaData(ontem, somarDias(data, -1));
   if (janelaOntem && janelaOntem.fecha > 24 * 60 && minutos < janelaOntem.fecha - 24 * 60) {
     return {
       aberto: true,
       rotulo: 'Aberto agora',
       detalhe: `até ${formatarHora(janelaOntem.fecha)}`,
-      hoje: dia,
+      ...calendario,
     };
   }
 
-  const hoje = DIAS[dia].janela;
+  const hoje = janelaNaData(dia, data);
 
   if (hoje && minutos >= hoje.abre && minutos < hoje.fecha) {
     return {
       aberto: true,
       rotulo: 'Aberto agora',
       detalhe: `até ${formatarHora(hoje.fecha)}`,
-      hoje: dia,
+      ...calendario,
     };
   }
 
@@ -166,24 +195,24 @@ export function statusAgora(): Status {
       aberto: false,
       rotulo: 'Fechado',
       detalhe: `abre hoje às ${formatarHora(hoje.abre)}`,
-      hoje: dia,
+      ...calendario,
     };
   }
 
   for (let i = 1; i <= 7; i++) {
     const proximo = (dia + i) % 7;
-    const janela = DIAS[proximo].janela;
+    const janela = janelaNaData(proximo, somarDias(data, i));
     if (janela) {
       const quando = i === 1 ? 'amanhã' : DIAS[proximo].dia.replace('-feira', '');
       return {
         aberto: false,
         rotulo: 'Fechado',
         detalhe: `abre ${quando} às ${formatarHora(janela.abre)}`,
-        hoje: dia,
+        ...calendario,
       };
     }
   }
 
-  return { aberto: false, rotulo: 'Fechado', detalhe: 'consulte os horários', hoje: dia };
+  return { aberto: false, rotulo: 'Fechado', detalhe: 'consulte os horários', ...calendario };
 }
 

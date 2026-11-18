@@ -49,15 +49,12 @@ export default function Localizacao() {
                     {UNIDADES.map((u) => (
                       <div key={u.nome} className="border-l-2 border-brand/50 pl-4">
                         <p className="display text-lg text-cream">{u.nome}</p>
-                        {u.completo ? (
-                          <p className="mt-1 leading-relaxed text-cream/70">
-                            {u.endereco}
-                            <br />
-                            {u.bairro} · CEP {BAR.cep}
-                          </p>
-                        ) : (
-                          <p className="mt-1 leading-relaxed text-cream/70">R. Milton Viêra Pinto, 21</p>
-                        )}
+                        <p className="mt-1 leading-relaxed text-cream/70">
+                          {u.endereco}
+                          <br />
+                          {u.bairro}
+                          {u.cep && <> · CEP {u.cep}</>}
+                        </p>
                       </div>
                     ))}
                   </dd>
