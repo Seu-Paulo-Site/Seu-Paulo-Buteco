@@ -88,7 +88,7 @@ export default function Home() {
                 </a>
                 <a
                   className="food-item"
-                  href="/caipirinha.pdf"
+                  href={CARDAPIOS[0].arquivo}
                   target="_blank"
                   rel="noopener"
                 >
@@ -176,7 +176,7 @@ export default function Home() {
                   <a href={CARDAPIOS[0].arquivo} target="_blank" rel="noopener">
                     Cervejas e chope <span aria-hidden="true">↗</span>
                   </a>
-                  <a href="/caipirinha.pdf" target="_blank" rel="noopener">
+                  <a href={CARDAPIOS[0].arquivo} target="_blank" rel="noopener">
                     Caipirinhas <span aria-hidden="true">↗</span>
                   </a>
                   <a href={CARDAPIOS[0].arquivo} target="_blank" rel="noopener">

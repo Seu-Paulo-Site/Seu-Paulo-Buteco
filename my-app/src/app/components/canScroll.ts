@@ -1,124 +1,128 @@
-const movie = "/landing/giro-cadeira.mp4";
+// The original 91 frames are packed into six 4 × 4 JPEG sheets.
+const totalFrames = 91;
+const columns = 4;
+const framesPerSheet = columns * columns;
 const clamp = (number: number) => Math.min(1, Math.max(0, number));
 
 export function enableCanScroll(section: HTMLElement) {
   const stage = section.querySelector<HTMLElement>(".can-stage")!;
-  const video = stage.querySelector("video")!;
-  const canvas = stage.querySelector("canvas")!;
-  const context = canvas.getContext("2d");
-  if (!context) return;
+  const frames = stage.querySelector<HTMLElement>(".can-frames")!;
+  frames.style.backgroundSize = `${columns * 100}% ${columns * 100}%`;
   const intro = stage.querySelector<HTMLElement>(".first-line")!;
   const invitation = stage.querySelector<HTMLElement>(".second-line")!;
   const skip = stage.querySelector<HTMLAnchorElement>(".can-foot a")!;
   const label = skip.querySelector<HTMLElement>(".scroll-label")!;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   let enabled = false;
+  let visible = false;
+  let travel = 1;
   let animationFrame = 0;
-  let requestedTime = 0;
-  let mediaUrl: string | undefined;
-  let loading: AbortController | undefined;
+  let renderedProgress = -1;
+  let renderedFrame = -1;
+  let sheets: HTMLImageElement[] = [];
+  let imageFailed = false;
 
-  // The hidden video only decodes frames. The artwork has no native player UI.
-  function showFrame() {
-    if (enabled && video.readyState >= 2) {
-      context?.drawImage(video, 0, 0, canvas.width, canvas.height);
-    }
-    seek();
+  function showFrame(frame: number) {
+    if (frame === renderedFrame) return;
+
+    const sheet = Math.floor(frame / framesPerSheet);
+    const cell = frame % framesPerSheet;
+    const step = 100 / (columns - 1);
+    frames.style.backgroundImage = `url("${sheetUrl(sheet)}")`;
+    frames.style.backgroundPosition = `${(cell % columns) * step}% ${Math.floor(cell / columns) * step}%`;
+    renderedFrame = frame;
   }
 
-  function seek() {
-    if (
-      enabled &&
-      video.readyState >= 2 &&
-      !video.seeking &&
-      Math.abs(video.currentTime - requestedTime) > 1 / 65
-    ) {
-      video.currentTime = requestedTime;
-    }
+  function sheetUrl(index: number) {
+    return `/landing/giro/quadros-${index}.jpg`;
   }
 
   function draw() {
     animationFrame = 0;
-    const travel = Math.max(1, section.offsetHeight - 2 * stage.offsetHeight);
     const progress = enabled
       ? clamp(-section.getBoundingClientRect().top / travel)
       : 0;
-    const exit = clamp((progress - 0.1) / 0.32);
-    const enter = clamp((progress - 0.36) / 0.34);
-    intro.style.transform = `translateY(${-100 * exit}px)`;
-    intro.style.opacity = String(1 - exit);
-    if (exit === 1 && intro.contains(document.activeElement))
-      skip.focus({ preventScroll: true });
-    intro.inert = exit === 1;
-    invitation.style.transform = `translateY(${100 * (1 - enter)}px)`;
-    invitation.style.opacity = String(enter);
-    invitation.setAttribute("aria-hidden", String(enter === 0));
-    // The clip contains 91 poses at 30 fps, including both endpoints.
-    requestedTime = Math.round(progress * 90) / 30;
-    seek();
+    if (progress !== renderedProgress) {
+      const exit = clamp((progress - 0.1) / 0.32);
+      const enter = clamp((progress - 0.36) / 0.34);
+      intro.style.transform = `translateY(${-100 * exit}px)`;
+      intro.style.opacity = String(1 - exit);
+      if (exit === 1 && intro.contains(document.activeElement))
+        skip.focus({ preventScroll: true });
+      intro.inert = exit === 1;
+      invitation.style.transform = `translateY(${100 * (1 - enter)}px)`;
+      invitation.style.opacity = String(enter);
+      invitation.setAttribute("aria-hidden", String(enter === 0));
+      renderedProgress = progress;
+    }
+    if (enabled) showFrame(Math.round(progress * (totalFrames - 1)));
   }
+
   function schedule() {
     if (!animationFrame) animationFrame = requestAnimationFrame(draw);
   }
+
+  function measure() {
+    travel = Math.max(1, section.offsetHeight - 2 * stage.offsetHeight);
+    schedule();
+  }
+
   function setMotion(on: boolean) {
     enabled = on;
     section.classList.toggle("is-animated", on);
-    if (!on) context?.clearRect(0, 0, canvas.width, canvas.height);
+    if (!on) {
+      frames.style.backgroundImage = "";
+      renderedFrame = -1;
+    }
     label.textContent = on ? "Role para girar" : "Conheça o cardápio";
-    draw();
-  }
-  function stop() {
-    loading?.abort();
-    loading = undefined;
-    setMotion(false);
-    if (mediaUrl) {
-      video.removeAttribute("src");
-      video.load();
-      URL.revokeObjectURL(mediaUrl);
-      mediaUrl = undefined;
-    }
-  }
-  async function configure() {
-    if (reduced.matches || !video.canPlayType("video/mp4")) {
-      stop();
-      return;
-    }
-    if (loading || mediaUrl) return;
-    const request = new AbortController();
-    loading = request;
-    setMotion(true);
-    try {
-      const response = await fetch(movie, { signal: request.signal });
-      if (!response.ok) throw new Error("Falha ao carregar o vídeo");
-      const data = await response.blob();
-      if (request.signal.aborted) return;
-      // All frames remain seekable, including on hosts without HTTP range support.
-      mediaUrl = URL.createObjectURL(data);
-      video.preload = "auto";
-      video.src = mediaUrl;
-      video.load();
-    } catch {
-      if (!request.signal.aborted) stop();
-    } finally {
-      if (loading === request) loading = undefined;
-    }
+    measure();
   }
 
-  video.addEventListener("loadeddata", showFrame);
-  video.addEventListener("seeked", showFrame);
-  video.addEventListener("error", stop);
+  function configure() {
+    if (reduced.matches || imageFailed) {
+      setMotion(false);
+      return;
+    }
+
+    if (!sheets.length) {
+      sheets = Array.from(
+        { length: Math.ceil(totalFrames / framesPerSheet) },
+        (_, index) => {
+          const image = new Image();
+          image.onerror = () => {
+            imageFailed = true;
+            setMotion(false);
+          };
+          image.src = sheetUrl(index);
+          return image;
+        },
+      );
+    }
+    setMotion(true);
+  }
+
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    schedule();
+  });
+  observer.observe(section);
+  // Recheck the visible hero if WebKit coalesces scroll events during momentum.
+  const scrollCheck = window.setInterval(() => {
+    if (enabled && visible) schedule();
+  }, 100);
   reduced.addEventListener("change", configure);
   window.addEventListener("scroll", schedule, { passive: true });
-  window.addEventListener("resize", schedule);
-  void configure();
+  window.addEventListener("resize", measure);
+  configure();
   return () => {
     reduced.removeEventListener("change", configure);
-    video.removeEventListener("error", stop);
-    video.removeEventListener("seeked", showFrame);
-    video.removeEventListener("loadeddata", showFrame);
     window.removeEventListener("scroll", schedule);
-    window.removeEventListener("resize", schedule);
+    window.removeEventListener("resize", measure);
+    window.clearInterval(scrollCheck);
+    observer.disconnect();
+    for (const image of sheets) {
+      image.onerror = null;
+    }
     cancelAnimationFrame(animationFrame);
-    stop();
   };
 }

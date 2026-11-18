@@ -1102,10 +1102,10 @@
   width: min(57vw, 84svh, 860px);
   transform: translate(-50%, -50%);
 }
-:where(.landing) .can-art canvas {
-  display: block;
-  width: 100%;
-  height: auto;
+:where(.landing) .can-frames {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
   pointer-events: none;
   mask-image: radial-gradient(ellipse, #000 59%, transparent 74%);
 }

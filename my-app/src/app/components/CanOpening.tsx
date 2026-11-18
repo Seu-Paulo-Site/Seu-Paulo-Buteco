@@ -36,15 +36,7 @@ export default function CanOpening() {
           </nav>
         </header>
         <div className="can-art" aria-hidden="true">
-          <canvas width={720} height={720} />
-          <video
-            hidden
-            muted
-            playsInline
-            disablePictureInPicture
-            disableRemotePlayback
-            preload="none"
-          />
+          <div className="can-frames" />
         </div>
         <div className="can-copy wrap">
           <div className="can-line first-line">
