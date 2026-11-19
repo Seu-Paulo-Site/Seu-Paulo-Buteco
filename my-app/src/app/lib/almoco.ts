@@ -3,7 +3,7 @@ type Foto = {
   alt: string;
   largura: number;
   altura: number;
-  recorte?: { x: number; y: number; largura: number };
+  ilustrativa?: boolean;
 };
 
 type Prato = {
@@ -12,13 +12,13 @@ type Prato = {
   foto: Foto;
 };
 
-function fotoDaArte(arquivo: string, alt: string, y: number): Foto {
+function fotoIlustrativa(arquivo: string, alt: string): Foto {
   return {
-    arquivo: `/landing/agenda/${arquivo}.webp`,
+    arquivo: `/landing/almoco/${arquivo}.webp`,
     alt,
-    largura: 720,
-    altura: 1280,
-    recorte: { x: 0, y, largura: 720 },
+    largura: 1200,
+    altura: 900,
+    ilustrativa: true,
   };
 }
 
@@ -27,65 +27,49 @@ export const pratosDoAlmoco: Partial<Record<number, Prato>> = {
     titulo: "Virado à paulista",
     texto:
       "Bisteca suína, linguiça, tutu de feijão, arroz branco, banana frita, couve refogada e ovo frito.",
-    foto: fotoDaArte(
-      "virado-terca",
+    foto: fotoIlustrativa(
+      "virado",
       "Virado à paulista com couve, bisteca, banana e linguiça na panelinha",
-      686,
     ),
   },
   3: {
     titulo: "Picanha com fritas",
     texto:
       "Acompanha arroz de alho, feijão vermelho, farofa da casa, fritas e ovo frito.",
-    foto: fotoDaArte(
+    foto: fotoIlustrativa(
       "picanha",
       "Picanha com fritas, arroz, feijão e farofa na panelinha",
-      641,
     ),
   },
   4: {
     titulo: "Fraldinha ao molho madeira",
     texto:
       "Acompanha arroz, feijão carioca, farofa da casa, ovo frito e purê de batata.",
-    foto: fotoDaArte(
+    foto: fotoIlustrativa(
       "fraldinha",
       "Fraldinha ao molho madeira com purê, arroz, feijão e farofa",
-      697,
     ),
   },
   5: {
     titulo: "Feijoada",
     texto:
       "Acompanha arroz, farofa da casa, couve na manteiga, laranja, torresmo e ovo frito.",
-    foto: fotoDaArte(
+    foto: fotoIlustrativa(
       "feijoada",
       "Feijoada com laranja, couve e farofa na panelinha",
-      690,
     ),
   },
-  6: {
-    titulo: "Virado à paulista",
-    texto:
-      "Acompanha arroz de alho, tutu de feijão, bisteca, linguiça, ovo, farofa de cebola e couve.",
-    foto: {
-      arquivo: "/landing/agenda/virado.webp",
-      alt: "Virado à paulista servido em uma panelinha do Seu Paulo",
-      largura: 1080,
-      altura: 1350,
-      recorte: { x: 331, y: 537, largura: 422 },
-    },
-  },
-  0: {
-    titulo: "Strogonoff bovino",
-    texto:
-      "Acompanha arroz, batata palha, batatonese, pastelzinho de queijo e salada de folhas.",
-    foto: {
-      arquivo: "/landing/agenda/strogonoff.webp",
-      alt: "Strogonoff bovino com arroz e batata palha",
-      largura: 1080,
-      altura: 1350,
-      recorte: { x: 329, y: 588, largura: 422 },
-    },
+};
+
+export const almocoFimDeSemana: Prato = {
+  titulo: "Almoço de fim de semana",
+  texto:
+    "O cardápio de sábado e domingo pode variar. Confira no nosso Instagram o que será servido.",
+  foto: {
+    arquivo: "/bar-mesa.jpg",
+    alt: "Mesas em frente ao Seu Paulo Buteco na Angola",
+    largura: 1448,
+    altura: 1086,
   },
 };
 

@@ -3,25 +3,52 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
+  BAR,
   CARDAPIOS,
   DIAS,
   ORDEM_SEMANA,
   dataEmBetim,
   faixaDoDia,
 } from "../lib/bar";
-import { almocoFechado, opcoesFixas, pratosDoAlmoco } from "../lib/almoco";
+import {
+  almocoFechado,
+  almocoFimDeSemana,
+  opcoesFixas,
+  pratosDoAlmoco,
+} from "../lib/almoco";
+import { promocoesDoDia } from "../lib/promocoes";
+
+function lerDia(valor: string | null) {
+  return ORDEM_SEMANA.find((indice) => String(indice) === valor);
+}
 
 export default function WeeklyLunch() {
   const [dataHoje, setDataHoje] = useState("");
   const [escolha, setEscolha] = useState<number>();
+  const [diaDaPrevia, setDiaDaPrevia] = useState<number>();
   const section = useRef<HTMLElement>(null);
   const entrouPelaAncora = useRef(false);
 
   useEffect(() => {
     const atualizar = () => setDataHoje(dataEmBetim());
     const lerDiaSelecionado = () => {
-      const dia = new URLSearchParams(location.search).get("almoco");
-      setEscolha(ORDEM_SEMANA.find((indice) => String(indice) === dia));
+      const url = new URL(location.href);
+      const params = url.searchParams;
+      const almoco = lerDia(params.get("almoco"));
+      setEscolha(almoco);
+
+      if (!["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) return;
+
+      // Preserve old preview links while keeping the simulated date independent.
+      const previaAntiga = params.get("previa") === "1";
+      const dia =
+        lerDia(params.get("dia-previa")) ?? (previaAntiga ? almoco : undefined);
+      setDiaDaPrevia(dia);
+      if (previaAntiga && dia !== undefined) {
+        params.delete("previa");
+        params.set("dia-previa", String(dia));
+        history.replaceState(history.state, "", url);
+      }
     };
     atualizar();
     lerDiaSelecionado();
@@ -36,7 +63,14 @@ export default function WeeklyLunch() {
   }, []);
 
   const hoje = dataHoje ? new Date(dataHoje).getUTCDay() : undefined;
-  const selecionado = escolha ?? hoje;
+  const previa = diaDaPrevia !== undefined;
+  const diaDaPromocao = diaDaPrevia ?? hoje;
+  const selecionado = escolha ?? diaDaPromocao;
+  const promocao =
+    diaDaPromocao !== undefined &&
+    faixaDoDia(diaDaPromocao, previa ? undefined : dataHoje) !== "Fechado"
+      ? promocoesDoDia[diaDaPromocao]
+      : undefined;
 
   useEffect(() => {
     if (
@@ -51,14 +85,20 @@ export default function WeeklyLunch() {
 
   const abertoNoCalendario =
     selecionado !== undefined &&
-    faixaDoDia(selecionado, escolha === undefined ? dataHoje : undefined) !==
-      "Fechado";
+    faixaDoDia(
+      selecionado,
+      !previa && escolha === undefined ? dataHoje : undefined,
+    ) !== "Fechado";
   const prato =
     selecionado === undefined
       ? undefined
-      : (abertoNoCalendario && pratosDoAlmoco[selecionado]) || almocoFechado;
+      : !abertoNoCalendario
+        ? almocoFechado
+        : selecionado === 0 || selecionado === 6
+          ? almocoFimDeSemana
+          : pratosDoAlmoco[selecionado];
   const foto = prato?.foto;
-  const recorte = foto?.recorte;
+  const fimDeSemana = prato === almocoFimDeSemana;
 
   return (
     <section
@@ -68,6 +108,33 @@ export default function WeeklyLunch() {
       aria-labelledby="agenda-title"
     >
       <div className="wrap">
+        <div aria-live="polite">
+          {promocao && diaDaPromocao !== undefined && (
+            <aside className="daily-offer" aria-labelledby="offer-title">
+              <div className="daily-offer-copy">
+                <p id="offer-title">
+                  {previa ? "Prévia da promoção" : "Promoção de hoje"} ·{" "}
+                  {DIAS[diaDaPromocao].dia}
+                </p>
+                <p className="daily-offer-title">{promocao.titulo}</p>
+                <p className="daily-offer-value">{promocao.oferta}</p>
+              </div>
+              <div className="daily-offer-photo">
+                <Image
+                  src={promocao.imagem}
+                  alt={promocao.alt}
+                  fill
+                  sizes="(max-width: 600px) 100vw, 480px"
+                />
+                {promocao.ilustrativa && (
+                  <span className="agenda-photo-caption">
+                    Imagem ilustrativa
+                  </span>
+                )}
+              </div>
+            </aside>
+          )}
+        </div>
         <div className="agenda-heading">
           <h2 id="agenda-title">Almoço do buteco</h2>
           <p>De terça a domingo</p>
@@ -76,7 +143,7 @@ export default function WeeklyLunch() {
           {ORDEM_SEMANA.map((indice) => (
             <a
               key={indice}
-              href={`?almoco=${indice}#agenda`}
+              href={`?almoco=${indice}${previa ? `&dia-previa=${diaDaPrevia}` : ""}#agenda`}
               aria-current={indice === selecionado ? "true" : undefined}
               aria-label={DIAS[indice].dia}
               onClick={(event) => {
@@ -103,26 +170,17 @@ export default function WeeklyLunch() {
         </nav>
         {prato && foto && selecionado !== undefined && (
           <article className="agenda-feature" aria-live="polite">
-            <div
-              className={
-                recorte ? "agenda-photo agenda-photo-crop" : "agenda-photo"
-              }
-            >
+            <div className="agenda-photo">
               <Image
                 src={foto.arquivo}
                 alt={foto.alt}
                 width={foto.largura}
                 height={foto.altura}
                 sizes="(max-width: 720px) 100vw, 580px"
-                unoptimized={Boolean(recorte)}
-                style={
-                  recorte && {
-                    width: `${(foto.largura * 100) / recorte.largura}%`,
-                    left: `${(-recorte.x * 100) / recorte.largura}%`,
-                    top: `${(-recorte.y * 100) / (recorte.largura * 0.75)}%`,
-                  }
-                }
               />
+              {foto.ilustrativa && (
+                <span className="agenda-photo-caption">Imagem ilustrativa</span>
+              )}
             </div>
             <div className="agenda-copy">
               <p className="agenda-date">{DIAS[selecionado].dia}</p>
@@ -133,29 +191,37 @@ export default function WeeklyLunch() {
                   Ver horários <span aria-hidden="true">↓</span>
                 </a>
               )}
+              {fimDeSemana && (
+                <a href={BAR.instagram} target="_blank" rel="noopener">
+                  Conferir no Instagram <span aria-hidden="true">↗</span>
+                  <span className="sr-only"> (nova aba)</span>
+                </a>
+              )}
             </div>
           </article>
         )}
-        <details className="hours-disclosure lunch-options">
-          <summary>
-            Opções disponíveis nos dias de almoço{" "}
-            <span aria-hidden="true">+</span>
-          </summary>
-          <ul>
-            {opcoesFixas.map((opcao) => (
-              <li key={opcao}>{opcao}</li>
-            ))}
-          </ul>
-          <p>Todos os pratos vêm com acompanhamentos e salada do dia.</p>
-          <a
-            className="text-link"
-            href={CARDAPIOS[1].arquivo}
-            target="_blank"
-            rel="noopener"
-          >
-            Ver cardápio de almoço (PDF) <span aria-hidden="true">↗</span>
-          </a>
-        </details>
+        {prato && prato !== almocoFechado && !fimDeSemana && (
+          <details className="hours-disclosure lunch-options">
+            <summary>
+              Opções disponíveis nos dias de almoço{" "}
+              <span aria-hidden="true">+</span>
+            </summary>
+            <ul>
+              {opcoesFixas.map((opcao) => (
+                <li key={opcao}>{opcao}</li>
+              ))}
+            </ul>
+            <p>Todos os pratos vêm com acompanhamentos e salada do dia.</p>
+            <a
+              className="text-link"
+              href={CARDAPIOS[1].arquivo}
+              target="_blank"
+              rel="noopener"
+            >
+              Ver cardápio de almoço (PDF) <span aria-hidden="true">↗</span>
+            </a>
+          </details>
+        )}
       </div>
     </section>
   );

@@ -2,6 +2,52 @@
   background: #eee4d4;
 }
 
+:where(.landing) .daily-offer {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  min-height: 220px;
+  margin-bottom: clamp(36px, 6vw, 80px);
+  overflow: hidden;
+  border-radius: 6px;
+  background: #f1d6a7;
+}
+
+:where(.landing) .daily-offer-copy {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  padding: clamp(23px, 4vw, 52px);
+}
+
+:where(.landing) #offer-title {
+  color: var(--red-dark);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+:where(.landing) .daily-offer-title {
+  font: 400 clamp(24px, 2.4vw, 36px) / 1.14 var(--display);
+}
+
+:where(.landing) .daily-offer-value {
+  color: var(--red-dark);
+  font: 400 clamp(32px, 4.1vw, 60px) / 1.05 var(--display);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+:where(.landing) .daily-offer-photo {
+  position: relative;
+}
+
+:where(.landing) .daily-offer-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 :where(.landing) .agenda-heading {
   display: flex;
   align-items: end;
@@ -48,7 +94,7 @@
 
 :where(.landing) .agenda-feature {
   display: grid;
-  grid-template-columns: 46fr 54fr;
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
   align-items: stretch;
   overflow: hidden;
   border-radius: 6px;
@@ -58,23 +104,31 @@
 
 :where(.landing) .agenda-photo {
   position: relative;
+  width: 100%;
   min-width: 0;
-  min-height: 100%;
+  min-height: 0;
   aspect-ratio: 4 / 3;
   overflow: hidden;
   background: var(--red-dark);
 }
 
 :where(.landing) .agenda-photo img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-:where(.landing) .agenda-photo-crop img {
+:where(.landing) .agenda-photo-caption {
   position: absolute;
-  height: auto;
-  max-width: none;
+  bottom: 12px;
+  left: 12px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: rgba(33, 23, 19, 0.86);
+  color: var(--paper);
+  font-size: 12px;
 }
 
 :where(.landing) .agenda-copy {
@@ -141,13 +195,6 @@
   color: var(--muted);
 }
 
-@media (max-width: 900px) {
-  :where(.landing) .agenda-photo-crop {
-    align-self: center;
-    min-height: 0;
-  }
-}
-
 @media (max-width: 720px) {
   :where(.landing) .agenda-heading {
     flex-direction: column;
@@ -178,12 +225,17 @@
     font-size: 13px;
   }
 
-  :where(.landing) .agenda-photo {
-    aspect-ratio: 4 / 3;
-    min-height: auto;
-  }
-
   :where(.landing) .lunch-options ul {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  :where(.landing) .daily-offer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :where(.landing) .daily-offer-photo {
+    height: clamp(156px, 48vw, 220px);
   }
 }
