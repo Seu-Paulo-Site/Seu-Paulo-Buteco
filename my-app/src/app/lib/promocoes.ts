@@ -3,7 +3,6 @@ type Promocao = {
   oferta: string;
   imagem: string;
   alt: string;
-  ilustrativa?: boolean;
 };
 
 export const promocoesDoDia: Partial<Record<number, Promocao>> = {
@@ -24,6 +23,5 @@ export const promocoesDoDia: Partial<Record<number, Promocao>> = {
     oferta: "2 por R$ 30",
     imagem: "/landing/promocoes/duas-caipirinhas.webp",
     alt: "Caipirinhas com gelo e limão no balcão",
-    ilustrativa: true,
   },
 };

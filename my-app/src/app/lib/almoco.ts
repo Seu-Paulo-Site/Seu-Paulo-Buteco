@@ -1,8 +1,14 @@
+import type { StaticImageData } from "next/image";
+import barFachada from "../../../public/bar-fachada.jpg";
+import barMesa from "../../../public/bar-mesa.jpg";
+import feijoada from "../../../public/landing/almoco/feijoada.webp";
+import fraldinha from "../../../public/landing/almoco/fraldinha.webp";
+import picanha from "../../../public/landing/almoco/picanha.webp";
+import virado from "../../../public/landing/almoco/virado.webp";
+
 type Foto = {
-  arquivo: string;
+  arquivo: StaticImageData;
   alt: string;
-  largura: number;
-  altura: number;
   ilustrativa?: boolean;
 };
 
@@ -12,14 +18,8 @@ type Prato = {
   foto: Foto;
 };
 
-function fotoIlustrativa(arquivo: string, alt: string): Foto {
-  return {
-    arquivo: `/landing/almoco/${arquivo}.webp`,
-    alt,
-    largura: 1200,
-    altura: 900,
-    ilustrativa: true,
-  };
+function fotoIlustrativa(arquivo: StaticImageData, alt: string): Foto {
+  return { arquivo, alt, ilustrativa: true };
 }
 
 export const pratosDoAlmoco: Partial<Record<number, Prato>> = {
@@ -28,7 +28,7 @@ export const pratosDoAlmoco: Partial<Record<number, Prato>> = {
     texto:
       "Bisteca suína, linguiça, tutu de feijão, arroz branco, banana frita, couve refogada e ovo frito.",
     foto: fotoIlustrativa(
-      "virado",
+      virado,
       "Virado à paulista com couve, bisteca, banana e linguiça na panelinha",
     ),
   },
@@ -37,7 +37,7 @@ export const pratosDoAlmoco: Partial<Record<number, Prato>> = {
     texto:
       "Acompanha arroz de alho, feijão vermelho, farofa da casa, fritas e ovo frito.",
     foto: fotoIlustrativa(
-      "picanha",
+      picanha,
       "Picanha com fritas, arroz, feijão e farofa na panelinha",
     ),
   },
@@ -46,7 +46,7 @@ export const pratosDoAlmoco: Partial<Record<number, Prato>> = {
     texto:
       "Acompanha arroz, feijão carioca, farofa da casa, ovo frito e purê de batata.",
     foto: fotoIlustrativa(
-      "fraldinha",
+      fraldinha,
       "Fraldinha ao molho madeira com purê, arroz, feijão e farofa",
     ),
   },
@@ -55,7 +55,7 @@ export const pratosDoAlmoco: Partial<Record<number, Prato>> = {
     texto:
       "Acompanha arroz, farofa da casa, couve na manteiga, laranja, torresmo e ovo frito.",
     foto: fotoIlustrativa(
-      "feijoada",
+      feijoada,
       "Feijoada com laranja, couve e farofa na panelinha",
     ),
   },
@@ -66,10 +66,8 @@ export const almocoFimDeSemana: Prato = {
   texto:
     "O cardápio de sábado e domingo pode variar. Confira no nosso Instagram o que será servido.",
   foto: {
-    arquivo: "/bar-mesa.jpg",
+    arquivo: barMesa,
     alt: "Mesas em frente ao Seu Paulo Buteco na Angola",
-    largura: 1448,
-    altura: 1086,
   },
 };
 
@@ -77,10 +75,8 @@ export const almocoFechado: Prato = {
   titulo: "Bar fechado",
   texto: "Confira o horário da casa e escolha outro dia para o almoço.",
   foto: {
-    arquivo: "/bar-fachada.jpg",
+    arquivo: barFachada,
     alt: "Fachada do Seu Paulo Buteco na Angola",
-    largura: 1448,
-    altura: 1086,
   },
 };
 

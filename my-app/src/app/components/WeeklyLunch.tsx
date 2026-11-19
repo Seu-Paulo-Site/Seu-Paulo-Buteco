@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
   BAR,
@@ -18,6 +18,24 @@ import {
 } from "../lib/almoco";
 import { promocoesDoDia } from "../lib/promocoes";
 
+const tamanhosFoto = [
+  "(max-width: 600px) calc(100vw - 40px)",
+  "(max-width: 720px) calc(100vw - 64px)",
+  "(max-width: 1100px) calc(46vw - 29px)",
+  "(max-width: 1392px) calc(46vw - 52px)",
+  "589px",
+].join(", ");
+const fotosDoAlmoco = [
+  almocoFechado,
+  almocoFimDeSemana,
+  ...Object.values(pratosDoAlmoco),
+]
+  .filter((prato) => prato !== undefined)
+  .map(
+    ({ foto }) =>
+      getImageProps({ src: foto.arquivo, alt: foto.alt, sizes: tamanhosFoto }).props,
+  );
+
 function lerDia(valor: string | null) {
   return ORDEM_SEMANA.find((indice) => String(indice) === valor);
 }
@@ -27,6 +45,7 @@ export default function WeeklyLunch() {
   const [escolha, setEscolha] = useState<number>();
   const [diaDaPrevia, setDiaDaPrevia] = useState<number>();
   const section = useRef<HTMLElement>(null);
+  const dias = useRef<HTMLElement>(null);
   const entrouPelaAncora = useRef(false);
 
   useEffect(() => {
@@ -60,6 +79,30 @@ export default function WeeklyLunch() {
       window.removeEventListener("popstate", lerDiaSelecionado);
       document.removeEventListener("visibilitychange", atualizar);
     };
+  }, []);
+
+  useEffect(() => {
+    const nav = dias.current;
+    if (!nav || !("IntersectionObserver" in window)) return;
+
+    const observer = new IntersectionObserver(
+      ([entrada]) => {
+        if (!entrada.isIntersecting) return;
+        observer.disconnect();
+
+        for (const foto of fotosDoAlmoco) {
+          const imagem = new window.Image();
+          imagem.fetchPriority = "low";
+          imagem.sizes = tamanhosFoto;
+          if (foto.srcSet) imagem.srcset = foto.srcSet;
+          imagem.src = foto.src;
+        }
+      },
+      { rootMargin: "360px 0px" },
+    );
+
+    observer.observe(nav);
+    return () => observer.disconnect();
   }, []);
 
   const hoje = dataHoje ? new Date(dataHoje).getUTCDay() : undefined;
@@ -126,11 +169,9 @@ export default function WeeklyLunch() {
                   fill
                   sizes="(max-width: 600px) 100vw, 480px"
                 />
-                {promocao.ilustrativa && (
-                  <span className="agenda-photo-caption">
-                    Imagem ilustrativa
-                  </span>
-                )}
+                <span className="agenda-photo-caption">
+                  Imagem meramente ilustrativa
+                </span>
               </div>
             </aside>
           )}
@@ -139,7 +180,11 @@ export default function WeeklyLunch() {
           <h2 id="agenda-title">Almoço do buteco</h2>
           <p>De terça a domingo</p>
         </div>
-        <nav className="agenda-days" aria-label="Almoço por dia da semana">
+        <nav
+          ref={dias}
+          className="agenda-days"
+          aria-label="Almoço por dia da semana"
+        >
           {ORDEM_SEMANA.map((indice) => (
             <a
               key={indice}
@@ -172,11 +217,11 @@ export default function WeeklyLunch() {
           <article className="agenda-feature" aria-live="polite">
             <div className="agenda-photo">
               <Image
+                key={foto.arquivo.src}
                 src={foto.arquivo}
                 alt={foto.alt}
-                width={foto.largura}
-                height={foto.altura}
-                sizes="(max-width: 720px) 100vw, 580px"
+                sizes={tamanhosFoto}
+                placeholder="blur"
               />
               {foto.ilustrativa && (
                 <span className="agenda-photo-caption">Imagem ilustrativa</span>
