@@ -23,6 +23,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/delivery/redefinir-senha",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; form-action 'self'; base-uri 'self'" },
+        ],
+      },
+      {
         source: "/firma/:path*",
         headers: [
           { key: "X-Frame-Options", value: "DENY" },
