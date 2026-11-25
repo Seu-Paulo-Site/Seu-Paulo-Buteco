@@ -19,6 +19,7 @@
 
 # production
 /build
+/public/delivery-admin-build/
 
 # misc
 .DS_Store

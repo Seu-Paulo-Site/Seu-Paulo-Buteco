@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "npm --prefix delivery-admin ci --no-audit --no-fund && npm --prefix delivery-admin run build -- --outDir ../public/delivery-admin-build --emptyOutDir",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
