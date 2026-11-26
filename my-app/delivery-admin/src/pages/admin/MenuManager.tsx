@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Plus, Pencil, Trash2, Eye, EyeOff } from 'lucide-react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Plus, Pencil, Trash2, Eye, EyeOff, ImagePlus } from 'lucide-react';
 import { repository } from '@/services';
 import { useToast } from '@/providers/ToastProvider';
 import type { Category, Product } from '@/types';
@@ -20,14 +20,9 @@ const WEEKDAYS = [
   { id: 0, label: 'Domingo' },
 ];
 
-const IMAGE_PRESETS = [
-  '/mark.png',
-  '/menu-comidas.jpg',
-  '/prato.jpg',
-  '/menu-caipirinhas.jpg',
-  '/canecas.jpg',
-  '/bar-mesa.jpg',
-];
+const NO_PRODUCT_PHOTO = '/mark.png';
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 
 export function MenuManager() {
   const toast = useToast();
@@ -99,8 +94,8 @@ export function MenuManager() {
                 <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                   {items.map((p) => (
                     <div key={p.id} className={cn('card flex gap-3 p-3', !p.available && 'opacity-60')}>
-                      {p.image && p.image !== IMAGE_PRESETS[0] && (
-                        <img src={p.image} alt="" className="h-20 w-20 shrink-0 rounded-lg object-cover" />
+                      {p.image && p.image !== NO_PRODUCT_PHOTO && (
+                        <img src={p.image} alt="" loading="lazy" className="h-20 w-20 shrink-0 rounded-lg object-cover" />
                       )}
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-semibold text-cream">{p.name}</p>
@@ -198,11 +193,13 @@ function ProductEditor({
   onSaved: () => void;
 }) {
   const toast = useToast();
+  const photoId = useId();
+  const [productId] = useState(() => initial?.id ?? uid('p'));
   const [form, setForm] = useState({
     name: initial?.name ?? '',
     description: initial?.description ?? '',
     price: initial ? String(initial.price) : '',
-    image: initial?.image ?? IMAGE_PRESETS[0],
+    image: initial?.image || NO_PRODUCT_PHOTO,
     serves: initial?.serves ?? '',
     popular: initial?.popular ?? false,
     isNew: initial?.isNew ?? false,
@@ -210,6 +207,40 @@ function ProductEditor({
     availableWeekdays: initial?.availableWeekdays ?? [],
   });
   const [saving, setSaving] = useState(false);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState('');
+  const uploadedPhoto = useRef<{ file: File; url: string } | null>(null);
+
+  useEffect(() => {
+    if (!photoFile) {
+      setPhotoPreview('');
+      return;
+    }
+    const url = URL.createObjectURL(photoFile);
+    setPhotoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photoFile]);
+
+  const displayedPhoto = photoFile ? photoPreview : form.image;
+  const hasPhoto = Boolean(displayedPhoto && displayedPhoto !== NO_PRODUCT_PHOTO);
+
+  const choosePhoto = (file: File) => {
+    if (!PHOTO_TYPES.includes(file.type) || file.size === 0) {
+      toast.error('Escolha uma foto JPG, PNG ou WebP válida.');
+      return;
+    }
+    if (file.size > PHOTO_MAX_BYTES) {
+      toast.error('A foto deve ter até 5 MB.');
+      return;
+    }
+    uploadedPhoto.current = null;
+    setPhotoFile(file);
+  };
+
+  const cancelPhotoChange = () => {
+    uploadedPhoto.current = null;
+    setPhotoFile(null);
+  };
 
   const save = async () => {
     const price = Number(form.price.replace(',', '.'));
@@ -219,13 +250,23 @@ function ProductEditor({
     }
     setSaving(true);
     try {
+      let image = form.image;
+      if (photoFile) {
+        const previousUpload = uploadedPhoto.current;
+        if (previousUpload?.file === photoFile) {
+          image = previousUpload.url;
+        } else {
+          image = await repository.uploadProductImage(photoFile);
+          uploadedPhoto.current = { file: photoFile, url: image };
+        }
+      }
       const product: Product = {
-        id: initial?.id ?? uid('p'),
+        id: productId,
         categorySlug: initial?.categorySlug ?? 'pratos',
         name: form.name.trim(),
         description: form.description.trim(),
         price,
-        image: form.image,
+        image,
         available: form.available,
         availableWeekdays: form.availableWeekdays.length ? form.availableWeekdays : null,
         serves: form.serves.trim() || undefined,
@@ -246,7 +287,7 @@ function ProductEditor({
   return (
     <Modal
       open
-      onClose={onClose}
+      onClose={() => { if (!saving) onClose(); }}
       title={initial ? 'Editar produto' : 'Novo produto'}
       footer={
         <Button fullWidth onClick={save} loading={saving}>
@@ -280,24 +321,48 @@ function ProductEditor({
           />
         </div>
 
-        {/* Imagem */}
-        <div>
-          <label className="label">Imagem</label>
-          <div className="flex gap-2">
-            {IMAGE_PRESETS.map((img) => (
-              <button
-                key={img}
-                onClick={() => setForm((f) => ({ ...f, image: img }))}
-                className={cn(
-                  'h-14 w-14 overflow-hidden rounded-lg border-2',
-                  form.image === img ? 'border-brand' : 'border-transparent',
-                )}
+        <fieldset>
+          <legend className="label">Foto do prato</legend>
+          <div className="flex items-center gap-3">
+            {hasPhoto && (
+              <img src={displayedPhoto} alt="Prévia da foto do prato" className="h-20 w-20 shrink-0 rounded-lg object-cover" />
+            )}
+            <div className="min-w-0">
+              <input
+                id={photoId}
+                type="file"
+                accept={PHOTO_TYPES.join(',')}
+                className="peer sr-only"
+                aria-describedby={`${photoId}-hint`}
+                disabled={saving}
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  if (file) choosePhoto(file);
+                  event.currentTarget.value = '';
+                }}
+              />
+              <label
+                htmlFor={photoId}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-ink-4 px-3 py-2 text-sm text-cream hover:border-brand-2 peer-focus-visible:outline peer-focus-visible:outline-brand peer-disabled:pointer-events-none peer-disabled:opacity-50"
               >
-                <img src={img} alt="" className="h-full w-full object-cover" />
-              </button>
-            ))}
+                <ImagePlus size={16} aria-hidden />
+                {hasPhoto ? 'Trocar foto' : 'Adicionar foto'}
+              </label>
+              <p id={`${photoId}-hint`} className="mt-2 text-xs text-cream-3">JPG, PNG ou WebP de até 5 MB.</p>
+              {photoFile && <p className="mt-1 truncate text-xs text-cream-2">{photoFile.name}</p>}
+            </div>
           </div>
-        </div>
+          {hasPhoto && (
+            <button
+              type="button"
+              disabled={saving}
+              className="mt-2 rounded text-xs text-cream-3 underline underline-offset-2 hover:text-cream"
+              onClick={photoFile ? cancelPhotoChange : () => setForm((f) => ({ ...f, image: NO_PRODUCT_PHOTO }))}
+            >
+              {photoFile ? 'Cancelar troca' : 'Remover foto'}
+            </button>
+          )}
+        </fieldset>
 
         <fieldset>
           <legend className="label">Dias de venda</legend>

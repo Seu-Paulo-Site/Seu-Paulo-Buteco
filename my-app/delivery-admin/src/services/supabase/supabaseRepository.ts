@@ -31,10 +31,11 @@ import type {
 } from '@/services/types';
 import { getSupabase, isSupabaseConfigured } from './client';
 import { estimateEtaMinutes } from '@/utils/geo';
-import { orderCode } from '@/utils/id';
+import { orderCode, uid } from '@/utils/id';
 import { RESTAURANT } from '@/data/restaurant';
 
 const DOCS_BUCKET = 'driver-docs';
+const PRODUCT_IMAGES_BUCKET = 'product-images';
 
 /*
  * Implementação real contra o Supabase (Postgres + Auth + Realtime).
@@ -354,6 +355,17 @@ class SupabaseRepository implements DataRepository {
     const { data } = await this.sb.from('products').select('*').eq('id', id).maybeSingle();
     return data ? toProduct(data) : null;
   }
+  async uploadProductImage(file: File): Promise<string> {
+    const bucket = this.sb.storage.from(PRODUCT_IMAGES_BUCKET);
+    const path = uid();
+    const { data, error } = await bucket.upload(path, file, {
+      contentType: file.type,
+      cacheControl: '31536000',
+    });
+    if (error) throw new Error('Não foi possível enviar a foto. Tente novamente.');
+    return bucket.getPublicUrl(data.path).data.publicUrl;
+  }
+
   async upsertProduct(product: Product): Promise<Product> {
     const { data, error } = await this.sb
       .from('products')

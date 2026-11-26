@@ -117,6 +117,7 @@ export interface DataRepository {
   getCategories(): Promise<Category[]>;
   getProducts(): Promise<Product[]>;
   getProduct(id: string): Promise<Product | null>;
+  uploadProductImage(file: File): Promise<string>;
   upsertProduct(product: Product): Promise<Product>;
   deleteProduct(id: string): Promise<void>;
   setProductAvailability(id: string, available: boolean): Promise<void>;
