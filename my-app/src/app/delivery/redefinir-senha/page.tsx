@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { RecoveryForm } from './recovery-form';
+import { getDeliveryConnection } from '../connection';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,22 +12,8 @@ export const metadata: Metadata = {
   referrer: 'no-referrer',
 };
 
-function getConnection() {
-  const url = process.env.DELIVERY_SUPABASE_URL?.trim();
-  const key = process.env.DELIVERY_SUPABASE_PUBLISHABLE_KEY?.trim();
-  if (!url || !key || !/^sb_publishable_[\w-]+$/.test(key)) return null;
-
-  try {
-    const origin = new URL(url);
-    const local = origin.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(origin.hostname);
-    return origin.protocol === 'https:' || local ? { url: origin.origin, key } : null;
-  } catch {
-    return null;
-  }
-}
-
 export default function DeliveryPasswordResetPage() {
-  const connection = getConnection();
+  const connection = getDeliveryConnection();
 
   return (
     <main id="conteudo" className="grid min-h-dvh place-items-center px-5 py-10 sm:px-8">

@@ -9,16 +9,7 @@ import { Modal, ConfirmDialog } from '@/components/ui/Modal';
 import { formatBRL } from '@/utils/format';
 import { uid } from '@/utils/id';
 import { cn } from '@/utils/cn';
-
-const WEEKDAYS = [
-  { id: 1, label: 'Segunda' },
-  { id: 2, label: 'Terça' },
-  { id: 3, label: 'Quarta' },
-  { id: 4, label: 'Quinta' },
-  { id: 5, label: 'Sexta' },
-  { id: 6, label: 'Sábado' },
-  { id: 0, label: 'Domingo' },
-];
+import { DeliverySchedule, WEEKDAYS } from './DeliverySchedule';
 
 const NO_PRODUCT_PHOTO = '/mark.png';
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -77,6 +68,8 @@ export function MenuManager() {
           Novo produto
         </Button>
       </div>
+
+      <DeliverySchedule />
 
       {loading ? (
         <p className="py-10 text-center text-cream-3">Carregando…</p>
