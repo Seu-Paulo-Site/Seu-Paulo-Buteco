@@ -82,12 +82,17 @@ Dados fictícios, só para o banco local.
 
 ## Produção (já configurado em 29/10/2026)
 
-- **Banco:** Supabase, projeto `seu-paulo-empresas` (ref `eidzxjvjrqgbbsglahck`), em São Paulo
-  (`sa-east-1`). A aplicação conecta pelo pooler em modo transaction (porta 6543); as migrações
-  rodam pelo modo session (porta 5432). TLS sempre verificado com a CA pública do Supabase
-  (`certs/supabase-root-2021.crt`).
+- **Banco (unificado em 01/12/2026):** o Empresas divide o projeto Supabase do Seu Paulo
+  Delivery (`seu-delivery`, ref `mpjpcxpwkdffmvkflnqm`, `us-east-1`), isolado no schema
+  `empresas`. Conecta com o usuário próprio `empresas_app`, dono só dos schemas `empresas` e
+  `drizzle`, com `search_path=empresas` e sem acesso às tabelas do Delivery. A senha dele também
+  fica no Vault do projeto (`empresas_app_db_password`). A aplicação conecta pelo pooler em modo
+  transaction (porta 6543); as migrações rodam pelo modo session (porta 5432). TLS sempre
+  verificado com a CA pública do Supabase (`certs/supabase-root-2021.crt`). O projeto antigo
+  `seu-paulo-empresas` (ref `eidzxjvjrqgbbsglahck`) ficou pausado e não é mais usado.
 - **API REST do Supabase fechada:** RLS ligado em todas as tabelas, sem políticas, e sem
-  privilégios para `anon`/`authenticated` (migração `0002`). O sistema não usa essa API.
+  privilégios para `anon`/`authenticated` (migração `0002`). O schema `empresas` também não é
+  exposto pela API. O sistema não usa essa API.
 - **Vercel:** projeto `seu-paulo-buteco` (o mesmo do site), funções em São Paulo (`gru1`,
   em `vercel.json`). Variáveis só em Production: `DATABASE_URL`, `FIRMA_SECRET`, `FIRMA_URL`,
   `FIRMA_EMAIL_REMETENTE`.
@@ -99,8 +104,12 @@ Dados fictícios, só para o banco local.
 Nova migração em produção:
 
 ```bash
-DATABASE_URL="<DATABASE_URL_MIGRACAO do .env.supabase.local>" npx tsx scripts/migrar.ts
+DATABASE_URL="<DATABASE_URL_MIGRACAO do .env.supabase.local>" DATABASE_SCHEMA=empresas npx tsx scripts/migrar.ts
 ```
+
+Com `DATABASE_SCHEMA=empresas`, o script reescreve numa cópia temporária as referências a
+`"public"` que o drizzle-kit gera, e as migrações caem no schema do Empresas. Sem a variável
+(banco local), tudo continua no `public`.
 
 Novo acesso de restaurante pela linha de comando (normalmente é pelo painel, em **Balcão e equipe**):
 
