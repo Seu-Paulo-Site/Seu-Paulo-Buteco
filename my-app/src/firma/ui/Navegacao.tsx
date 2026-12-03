@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useRef } from 'react';
 
 const ICONES = {
   painel: Gauge,
@@ -42,8 +43,15 @@ export type ItemNav = { href: string; nome: string; icone: keyof typeof ICONES; 
 export default function Navegacao({ itens }: { itens: ItemNav[] }) {
   const caminho = usePathname();
   const ativo = (href: string) => (href === itens[0].href ? caminho === href : caminho.startsWith(href));
+  const lista = useRef<HTMLElement>(null);
+  // No celular o menu rola de lado: a página aberta fica sempre à vista.
+  useEffect(() => {
+    const atual = lista.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!atual || !lista.current || lista.current.scrollWidth <= lista.current.clientWidth) return;
+    lista.current.scrollTo({ left: atual.offsetLeft - lista.current.offsetLeft - 12 });
+  }, [caminho]);
   return (
-    <nav aria-label="Principal" className="f-rolagem-x px-3 py-3 lg:py-0">
+    <nav ref={lista} aria-label="Principal" className="f-rolagem-x f-nav-rolagem px-3 py-3 lg:py-0">
       <ul className="flex gap-1 lg:flex-col">
         {itens.map((item) => {
           const Icone = ICONES[item.icone];

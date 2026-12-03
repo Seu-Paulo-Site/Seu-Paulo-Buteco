@@ -9,11 +9,14 @@ import { dataPorExtenso, hora, horaDe, momento, nomeDoMes, somarDias } from '@/f
 import { pratoDoDia } from '@/firma/servicos/consultas';
 import { confirmouHoje, meuCadastro, minhasRefeicoes } from '@/firma/servicos/eu';
 import BotaoAcao from '@/firma/ui/BotaoAcao';
+import { OndeAlmocarCurto } from '@/firma/ui/OndeAlmocar';
 import Avaliar from './Avaliar';
+import { preCarregarPapel } from '@/firma/ui/papel';
 
 export const metadata: Metadata = { title: 'Início' };
 
 export default async function InicioFuncionario() {
+  preCarregarPapel();
   const u = await exigir('funcionario');
   const c = (await meuCadastro(u))!;
   const m = momento();
@@ -119,6 +122,8 @@ export default async function InicioFuncionario() {
           <p className="f-numero mt-2 text-5xl text-amber">{restantes ?? c.regra.diario}</p>
         </div>
       </section>
+
+      <OndeAlmocarCurto />
     </div>
   );
 }

@@ -9,12 +9,14 @@ import Calendario from '@/firma/ui/Calendario';
 import Folha from '@/firma/ui/Folha';
 import Numero from '@/firma/ui/Numero';
 import { Cabecalho } from '@/firma/ui/Painel';
+import { preCarregarPapel } from '@/firma/ui/papel';
 
 export const metadata: Metadata = { title: 'Painel' };
 
 const saudacao = (min: number) => (min < 12 * 60 ? 'Bom dia' : min < 18 * 60 ? 'Boa tarde' : 'Boa noite');
 
 export default async function PainelGestor() {
+  preCarregarPapel();
   const u = await exigir('gestor');
   const m = momento();
   const { inicio, fim } = limitesDoMes(m.competencia);

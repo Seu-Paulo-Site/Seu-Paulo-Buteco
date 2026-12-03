@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { INICIO, usuarioAtual } from '@/firma/lib/auth';
+import { BAR } from '@/app/lib/bar';
 import Logo from '@/firma/ui/Logo';
+import OndeAlmocar from '@/firma/ui/OndeAlmocar';
+import { preCarregarPapel } from '@/firma/ui/papel';
 
 export const metadata: Metadata = { title: { absolute: 'Seu Paulo Empresas — o almoço da firma no Seu Paulo Buteco' } };
 
@@ -22,6 +25,7 @@ const PASSOS = [
 ];
 
 export default async function Inicio({ searchParams }: { searchParams: Promise<{ excluido?: string }> }) {
+  preCarregarPapel();
   const u = await usuarioAtual();
   const { excluido } = await searchParams;
   return (
@@ -29,6 +33,9 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
       <header className="mx-auto flex max-w-6xl items-center justify-between py-8">
         <Logo />
         <nav className="flex items-center gap-2" aria-label="Acesso">
+          <a href="#onde" className="px-2 text-sm text-cream/55 hover:text-cream sm:px-3">
+            Onde fica
+          </a>
           <Link href="/" className="hidden px-3 text-sm text-cream/55 hover:text-cream sm:inline">
             Site do Seu Paulo
           </Link>
@@ -135,13 +142,20 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
             </p>
           </div>
         </section>
+
+        <OndeAlmocar />
       </main>
 
       <footer className="mx-auto flex max-w-6xl flex-col gap-2 border-t border-cream/10 py-10 text-sm text-cream/45 sm:flex-row sm:justify-between">
-        <p>Seu Paulo Buteco · Betim/MG</p>
+        <p>
+          Seu Paulo Buteco · {BAR.endereco}, {BAR.bairro} ·{' '}
+          <Link href="/" className="text-cream/70 underline underline-offset-4 hover:text-cream">
+            Site do Seu Paulo
+          </Link>
+        </p>
         <p>
           Dúvidas sobre o convênio?{' '}
-          <a href="https://wa.me/553173529146" className="text-cream/70 underline underline-offset-4 hover:text-cream">
+          <a href={BAR.whatsapp} className="text-cream/70 underline underline-offset-4 hover:text-cream">
             Chama no WhatsApp
           </a>
         </p>

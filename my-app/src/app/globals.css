@@ -38,6 +38,30 @@
   --font-mono: var(--font-nitti), ui-monospace, "SFMono-Regular", monospace;
 }
 
+/* Reserva da Nitti enquanto ela baixa: uma monoespaçada que o aparelho já tem, com
+   as mesmas medidas verticais da Nitti (78/22/20 em 1000). Como as duas têm 0,6 em
+   por letra, as linhas quebram igual e nada se mexe quando a Nitti entra. */
+@font-face {
+  font-family: 'Nitti Reserva';
+  src: local('Courier New'), local('CourierNewPSMT'), local('Liberation Mono'), local('Cousine'),
+    local('DejaVu Sans Mono'), local('Droid Sans Mono'), local('Noto Sans Mono');
+  ascent-override: 78%;
+  descent-override: 22%;
+  line-gap-override: 20%;
+}
+
+/* Reserva da Cheap Pine: Arial reduzida a 55,1%, a largura média das maiúsculas e
+   números da Cheap Pine (medida nos títulos do /firma). Ascendente e descendente
+   compensam a redução (0,90 e 0,21 em ÷ 0,551). */
+@font-face {
+  font-family: 'Cheap Pine Reserva';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Arimo'), local('Roboto');
+  size-adjust: 55.1%;
+  ascent-override: 163%;
+  descent-override: 38%;
+  line-gap-override: 0%;
+}
+
 @layer base {
   /* Declaradas fora do @theme de propósito: o Tailwind v4 descarta variáveis
      de tema que nenhum utilitário usa, e estas só aparecem em CSS escrito à mão. */

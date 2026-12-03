@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { and, asc, between, count, desc, eq, isNull, sql, sum } from 'drizzle-orm';
 import { db } from '../db';
 import {
@@ -21,10 +22,11 @@ import { limitesDoMes } from '../lib/tempo';
 
 const daEmpresa = (empresaId: string | null) => (empresaId ? eq(refeicoes.empresaId, empresaId) : undefined);
 
-export async function empresa(empresaId: string) {
+/** Uma busca por requisição: o layout do RH e a página pedem a mesma empresa. */
+export const empresa = cache(async (empresaId: string) => {
   const [e] = await db.select().from(empresas).where(eq(empresas.id, empresaId));
   return e ?? null;
-}
+});
 
 export async function listarFuncionarios(empresaId: string, competencia: string) {
   const { inicio, fim } = limitesDoMes(competencia);

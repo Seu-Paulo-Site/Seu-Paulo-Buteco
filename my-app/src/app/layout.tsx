@@ -2,16 +2,29 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import '@/app/globals.css';
 
+// Fontes da marca em WOFF2 com o recorte latino (157 KB em TTF -> 40 KB), as mesmas letras.
+// A Cheap Pine é condensada e aparece sempre em caixa alta. A reserva automática do
+// Next calcula a largura pelas minúsculas, e os títulos quebravam em outro ponto
+// enquanto ela baixava. A reserva agora é calibrada pelas maiúsculas (Cheap Pine
+// Reserva, em globals.css).
 const cheapPine = localFont({
-  src: './assets/fonts/primeira.ttf',
+  src: './assets/fonts/primeira.woff2',
   variable: '--font-cheap-pine',
   display: 'swap',
+  adjustFontFallback: false,
+  fallback: ['Cheap Pine Reserva', 'Arial Narrow', 'sans-serif'],
 });
 
+// A Nitti é monoespaçada (0,6 em por letra). A reserva automática do Next é a Arial,
+// que quebra as linhas em outro ponto: a página pintava com ela e "pulava" quando a
+// Nitti chegava. A reserva agora é uma monoespaçada de mesma largura (Nitti Reserva,
+// declarada em globals.css), então o texto não muda de lugar na troca.
 const nitti = localFont({
-  src: './assets/fonts/segunda.ttf',
+  src: './assets/fonts/segunda.woff2',
   variable: '--font-nitti',
   display: 'swap',
+  adjustFontFallback: false,
+  fallback: ['Nitti Reserva', 'ui-monospace', 'monospace'],
 });
 
 export const metadata: Metadata = {

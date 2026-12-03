@@ -22,6 +22,12 @@ const nextConfig: NextConfig = {
 
   async headers() {
     return [
+      // Arquivos fixos das telas do /firma (logo e textura da folha): sem hash no nome,
+      // então uma semana de cache com revalidação em segundo plano.
+      {
+        source: "/:arquivo(papel-firma.webp|logo-light.png)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
+      },
       {
         source: "/delivery/redefinir-senha",
         headers: [

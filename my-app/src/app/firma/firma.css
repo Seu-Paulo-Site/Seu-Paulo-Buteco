@@ -327,6 +327,13 @@
   .f-tabela tr:last-child td {
     border-bottom: none;
   }
+  @media (max-width: 639px) {
+    .f-tabela th,
+    .f-tabela td {
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+  }
   .f-tabela .num {
     text-align: right;
     font-variant-numeric: tabular-nums;
@@ -349,7 +356,8 @@
     content: '';
     position: absolute;
     inset: 0;
-    background-image: url('/img2.png');
+    /* Textura de papel em WebP (20 KB) no lugar do img2.png do site (436 KB). */
+    background-image: url('/papel-firma.webp');
     background-size: 900px auto;
     opacity: 0.25;
     mix-blend-mode: multiply;
@@ -451,6 +459,22 @@
   .f-rolagem-x {
     overflow-x: auto;
     scrollbar-width: none;
+  }
+
+  /* No celular o menu do painel rola de lado: a borda direita esmaece para mostrar
+     que tem mais itens. No desktop vira trilho vertical e não precisa. */
+  @media (max-width: 1023px) {
+    .f-nav-rolagem {
+      mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+    }
+  }
+
+  /* Item de grid não pode ser mais largo que a tela: sem isto, uma tabela larga ou um
+     link comprido esticava a coluna e a página inteira rolava de lado no celular.
+     A tabela continua rolando dentro do próprio card. */
+  .firma .grid > * {
+    min-width: 0;
   }
   .f-rolagem-x::-webkit-scrollbar {
     display: none;

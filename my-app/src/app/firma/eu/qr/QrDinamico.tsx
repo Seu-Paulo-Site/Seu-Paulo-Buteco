@@ -2,6 +2,7 @@
 
 import QRCode from 'qrcode';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { OPCOES_QR } from './opcoes';
 
 type Token = { token: string; inicio: number; fim: number };
 
@@ -10,11 +11,13 @@ type Token = { token: string; inicio: number; fim: number };
  * próximos minutos (sinal ruim no balcão não atrapalha) e corrige o próprio relógio
  * pela hora do servidor. Print não adianta: o código vence em menos de um minuto.
  */
-export default function QrDinamico() {
-  const [lote, setLote] = useState<Token[]>([]);
+export default function QrDinamico({ inicial }: { inicial: { servidor: number; lote: Token[]; svg: string } }) {
+  const [lote, setLote] = useState<Token[]>(inicial.lote);
   const [desvio, setDesvio] = useState(0);
-  const [agora, setAgora] = useState(() => Date.now());
-  const [svg, setSvg] = useState('');
+  // Começa na hora do servidor, igual no HTML e na hidratação; ao montar passa
+  // para o relógio do celular, corrigido pela API logo em seguida.
+  const [agora, setAgora] = useState(inicial.servidor);
+  const [svg, setSvg] = useState(inicial.svg);
   const [erro, setErro] = useState<string | null>(null);
   const buscando = useRef(false);
 
@@ -37,7 +40,10 @@ export default function QrDinamico() {
   }, []);
 
   useEffect(() => {
+    // Acerta o relógio pela API mesmo com o lote inicial: se o navegador restaurar
+    // esta página do cache (botão voltar), a hora que veio no HTML já está velha.
     buscar();
+    setAgora(Date.now());
     const t = setInterval(() => setAgora(Date.now()), 250);
     // tela acesa enquanto o QR está aberto, para não apagar na fila do balcão
     let trava: { release: () => Promise<void> } | null = null;
@@ -65,7 +71,7 @@ export default function QrDinamico() {
 
   useEffect(() => {
     if (!atual) return;
-    QRCode.toString(atual.token, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#121010', light: '#f7f2e8' } }).then(setSvg);
+    QRCode.toString(atual.token, OPCOES_QR).then(setSvg);
   }, [atual?.token]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const segundos = atual ? Math.max(0, Math.ceil((atual.fim - relogio) / 1000)) : 0;
@@ -90,7 +96,11 @@ export default function QrDinamico() {
           dangerouslySetInnerHTML={{ __html: svg }}
         />
         <div className="absolute inset-x-5 bottom-2 h-1 overflow-hidden rounded-full bg-ink/10" aria-hidden="true">
-          <div className="h-full rounded-full bg-brand transition-[width] duration-300 ease-linear" style={{ width: `${(segundos / 30) * 100}%` }} />
+          {/* scaleX em vez de width: a barra anda sem recalcular o layout a cada passo. */}
+          <div
+            className="h-full origin-left rounded-full bg-brand transition-transform duration-300 ease-linear"
+            style={{ transform: `scaleX(${segundos / 30})` }}
+          />
         </div>
       </div>
       <p className="text-sm text-cream/55" aria-live="off">

@@ -81,7 +81,9 @@ test.describe('Fase 1: cadastro, aprovação e permissões', () => {
     await entrar(page, 'gestor');
     await foto(page, '1-09-gestor-painel');
     await page.goto('/firma/gestor/funcionarios');
-    await page.getByRole('link', { name: /Ana Beatriz Costa/ }).click();
+    // A Bruna, não a Ana: a regra própria (2 por dia) deixaria a Ana passar duas vezes
+    // no teste do balcão, que espera o "já passou por aqui hoje".
+    await page.getByRole('link', { name: /Bruna Moreira/ }).click();
     await foto(page, '1-10-gestor-funcionario');
     await page.getByLabel('Regra própria para esta pessoa').check();
     await page.getByLabel('Almoços por dia').fill('2');

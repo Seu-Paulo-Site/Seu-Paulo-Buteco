@@ -140,14 +140,18 @@ export default async function Funcionarios({ searchParams }: { searchParams: Pro
         </Vazio>
       ) : (
         <div className="f-card overflow-x-auto p-0 pt-5">
-          <table className="f-tabela min-w-[640px]">
+          {/* No celular cabem pessoa, situação e almoços; regra e último almoço ficam na ficha. */}
+          <table className="f-tabela sm:min-w-[640px]">
             <thead>
               <tr>
                 <th>Pessoa</th>
                 <th>Situação</th>
-                <th>Regra</th>
-                <th className="num">Almoços no mês</th>
-                <th>Último</th>
+                <th className="hidden sm:table-cell">Regra</th>
+                <th className="num">
+                  <span className="sm:hidden">No mês</span>
+                  <span className="hidden sm:inline">Almoços no mês</span>
+                </th>
+                <th className="hidden sm:table-cell">Último</th>
               </tr>
             </thead>
             <tbody>
@@ -164,11 +168,13 @@ export default async function Funcionarios({ searchParams }: { searchParams: Pro
                   </td>
                   <td>
                     <span className={ROTULO_STATUS[f.status].classe}>{ROTULO_STATUS[f.status].nome}</span>
-                    {!f.ativado && f.status === 'aprovado' && <span className="ml-2 text-[0.8125rem] text-cream/45">sem senha ainda</span>}
+                    {!f.ativado && f.status === 'aprovado' && (
+                      <span className="mt-1 block text-[0.8125rem] text-cream/45 sm:mt-0 sm:ml-2 sm:inline">sem senha ainda</span>
+                    )}
                   </td>
-                  <td className="text-cream/70">{f.regraPropria ? 'Própria' : 'Padrão'}</td>
+                  <td className="hidden text-cream/70 sm:table-cell">{f.regraPropria ? 'Própria' : 'Padrão'}</td>
                   <td className="num f-numero text-xl">{f.noMes}</td>
-                  <td className="text-cream/60">{f.ultima ? dataCurta(f.ultima) : 'Ainda não'}</td>
+                  <td className="hidden text-cream/60 sm:table-cell">{f.ultima ? dataCurta(f.ultima) : 'Ainda não'}</td>
                 </tr>
               ))}
             </tbody>

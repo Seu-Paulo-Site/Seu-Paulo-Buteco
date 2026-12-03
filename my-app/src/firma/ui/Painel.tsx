@@ -20,8 +20,14 @@ export default function Painel({
   return (
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[248px_1fr]">
       <aside className="f-vidro sticky top-0 z-30 border-x-0 border-t-0 lg:h-dvh lg:border-r lg:border-b-0">
-        <div className="flex items-center justify-between gap-4 px-4 pt-4 lg:flex-col lg:items-start lg:px-5 lg:pt-7">
-          <Logo href={itens[0].href} />
+        <div className="flex items-center justify-between gap-4 px-4 pt-3 lg:flex-col lg:items-start lg:px-5 lg:pt-7">
+          {/* A barra fica presa no topo do celular: logo compacta para sobrar tela. */}
+          <span className="lg:hidden">
+            <Logo href={itens[0].href} compacto />
+          </span>
+          <span className="hidden lg:block">
+            <Logo href={itens[0].href} />
+          </span>
           <form action="/firma/sair" method="post" className="lg:hidden">
             <button className="f-btn f-btn-fantasma f-btn-pequeno">Sair</button>
           </form>

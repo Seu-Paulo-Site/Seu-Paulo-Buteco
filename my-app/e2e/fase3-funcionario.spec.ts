@@ -1,12 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { devices, expect, test } from '@playwright/test';
 import { cpfAleatorio, entrar, foto, sair } from './ajuda';
+import { zerarAlmocoDaAna } from './preparar';
 
 // Página do funcionário: sempre no celular.
 test.use({ ...devices['iPhone 13'], defaultBrowserType: 'chromium' });
 
 test.describe('Fase 3: página do funcionário', () => {
   test('início, vou almoçar, QR dinâmico, histórico e avaliação', async ({ page }) => {
+    // a fase 2 registrou o almoço da Ana no balcão: começa o dia dela de novo
+    await zerarAlmocoDaAna();
     await entrar(page, 'funcionario');
     await expect(page).toHaveURL(/\/firma\/eu$/);
     await expect(page.getByRole('heading', { name: 'E aí, Ana!' })).toBeVisible();
