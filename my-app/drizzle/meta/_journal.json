@@ -22,6 +22,27 @@
       "when": 1793307902554,
       "tag": "0002_fechar_api_supabase",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796652011989,
+      "tag": "0003_reservas_de_mesa",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796653143156,
+      "tag": "0004_limite_diario_reservas",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796653941086,
+      "tag": "0005_capacidade_diaria_pessoas",
+      "breakpoints": true
     }
   ]
 }

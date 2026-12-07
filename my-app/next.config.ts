@@ -13,7 +13,11 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@node-rs/argon2", "@react-pdf/renderer", "exceljs"],
   // A logo colorida entra nos PDFs (fechamento e folha do dia), lida do disco no servidor.
   // Junto vai a CA pública do Supabase, para a conexão com o banco ser verificada.
-  outputFileTracingIncludes: { "/firma/**": ["./public/logo.png", "./certs/supabase-root-2021.crt"] },
+  outputFileTracingIncludes: {
+    "/firma/**": ["./public/logo.png", "./certs/supabase-root-2021.crt"],
+    "/reservar": ["./certs/supabase-root-2021.crt"],
+    "/api/painel/reservas": ["./certs/supabase-root-2021.crt"],
+  },
 
   // A foto do cadastro chega já reduzida (~30 KB), mas em base64 dentro do form.
   experimental: {

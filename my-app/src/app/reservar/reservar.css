@@ -1,0 +1,66 @@
+.reserva { min-height: 100svh; color-scheme: light; }
+.res-header {
+  height: 76px; padding-inline: clamp(22px, 4vw, 72px); border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.res-header img { width: 102px; }
+.res-header a, .res-links a, .res-back { display: inline-flex; gap: 7px; align-items: center; color: var(--red); font-weight: 600; }
+.res-header a:hover, .res-links a:hover, .res-back:hover { text-decoration: underline; }
+.res-layout { display: grid; grid-template-columns: 48% 1fr; min-height: calc(100svh - 76px); }
+.res-photo { position: relative; isolation: isolate; background: var(--dark); }
+.res-photo > img { object-fit: cover; object-position: 52% center; }
+.res-photo::after { content: ''; position: absolute; inset: 42% 0 0; background: linear-gradient(transparent, rgb(28 15 9 / 85%)); }
+.res-photo > div { position: absolute; z-index: 1; bottom: clamp(26px, 6vw, 88px); left: clamp(22px, 4vw, 72px); right: 16px; color: var(--paper); }
+.res-photo h1 { font-size: clamp(44px, 4.8vw, 82px); line-height: 1.04; }
+.res-photo p { display: flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 15px; }
+.res-panel { display: grid; place-items: center; padding: clamp(28px, 4vw, 72px); }
+.res-inner { width: min(100%, 465px); }
+.res-steps { display: flex; list-style: none; padding: 0; margin: 0 0 38px; font-size: 14px; }
+.res-steps li { flex: 1; position: relative; display: grid; justify-items: center; gap: 9px; color: var(--muted); }
+.res-steps li::after { position: absolute; content: ''; background: var(--line); height: 1px; bottom: 7px; left: 50%; width: 100%; }
+.res-steps li:last-child::after { display: none; }
+.res-steps span { z-index: 1; width: 15px; height: 15px; border-radius: 50%; background: var(--paper); border: 1px solid var(--muted); display: grid; place-items: center; }
+.res-steps [data-active=true] { color: var(--red); font-weight: 650; }
+.res-steps [data-active=true] span { border-color: var(--red); background: var(--red); color: white; }
+.reserva .res-title { font-size: clamp(32px, 3.6vw, 56px); line-height: 1.08; text-align: center; margin-bottom: 25px; }
+.res-title:focus { outline: none; }
+.res-form { display: grid; gap: 18px; }
+.res-counter { display: flex; align-items: center; justify-content: center; gap: 34px; margin: 4px 0 15px; }
+.res-counter output { font: 400 86px/1.2 var(--display); min-width: 1.1em; text-align: center; }
+.res-counter button { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--red); color: white; }
+.reserva button { cursor: pointer; }
+.reserva button:disabled { opacity: .45; cursor: default; transform: none; }
+.reserva :is(button,select,input):focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.res-links { display: flex; align-items: center; justify-content: space-around; gap: 8px; border-top: 1px solid var(--line); margin-top: 36px; padding-top: 20px; font-size: 14px; }
+.res-links a { min-height: 44px; }
+.res-links svg { width: 18px; }
+.res-form label, .res-calendar legend { display: block; font-size: 15px; font-weight: 650; }
+.res-form select, .res-form input { display: block; margin-top: 5px; width: 100%; min-height: 46px; padding: 8px 12px; background-color: #fffbf4; border: 1px solid #b8a99a; border-radius: 6px; font: 400 16px var(--body); color: var(--ink); }
+.res-form small, .res-note { color: var(--muted); font-size: 14px; font-weight: 400; }
+.res-calendar { border: 0; padding: 0; min-width: 0; }
+.res-month { display: flex; align-items: center; justify-content: space-between; text-transform: capitalize; }
+.res-month button, .res-days button { display: grid; place-items: center; min-height: 44px; border-radius: 6px; }
+.res-month button { width: 44px; color: var(--red); }
+.res-days { display: grid; grid-template-columns: repeat(7,1fr); text-align: center; }
+.res-days span { color: var(--muted); font-size: 13px; }
+.res-days small { font-size: 11px; line-height: 1; }
+.res-days button:not(:disabled):hover, .res-month button:not(:disabled):hover { background-color: #eaddcf; }
+.res-days button[aria-pressed=true], .res-days button[aria-pressed=true]:hover { background: var(--red); color: white; }
+.res-back { justify-self: center; min-height: 44px; }
+.res-summary { text-align: center; padding: 14px; border-block: 1px solid var(--line); font-weight: 600; line-height: 1.5; }
+.res-error { color: var(--red-dark); font-weight: 600; }
+.res-receipt { display: grid; gap: 18px; text-align: center; }
+@media (max-width: 740px) {
+  .res-header { height: 60px; font-size: 14px; }
+  .res-header img { width: 83px; }
+  .res-layout { display: block; }
+  .res-photo { height: clamp(135px, 24svh, 220px); }
+  .res-photo > div { bottom: 18px; }
+  .res-photo h1 { font-size: 38px; }
+  .res-photo p { font-size: 13px; margin-top: 3px; }
+  .res-photo::after { inset: 0; }
+  .res-panel { padding: 24px 20px 32px; }
+  .res-steps { margin-bottom: 24px; }
+  .res-counter output { font-size: 70px; }
+  .res-links { margin-top: 24px; padding-top: 12px; }
+}

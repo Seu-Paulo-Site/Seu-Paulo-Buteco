@@ -999,6 +999,11 @@
     margin-top: 8px;
   }
 }
+@media (max-width: 480px) {
+  :where(.landing) .site-header nav .nav-location {
+    display: none;
+  }
+}
 @media (max-width: 360px) {
   :where(.landing) .site-header {
     gap: 10px;

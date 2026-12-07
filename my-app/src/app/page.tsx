@@ -261,8 +261,9 @@ export default function Home() {
                     ))}
                   </div>
                   <div id="contato" className="visit-actions">
+                    <Link className="button" href="/reservar">Reservar mesa</Link>
                     <a
-                      className="button"
+                      className="text-link"
                       href={BAR.whatsapp}
                       target="_blank"
                       rel="noopener"
@@ -300,6 +301,7 @@ export default function Home() {
               <a href="#casa">A casa</a>
               <a href="#cardapio">Cardápio</a>
               <a href="#visite">Como chegar</a>
+              <Link href="/reservar">Reservar mesa</Link>
             </nav>
             <a
               className="instagram"

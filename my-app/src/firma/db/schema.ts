@@ -8,6 +8,7 @@ import { sql } from 'drizzle-orm';
 import {
   bigserial,
   boolean,
+  check,
   customType,
   date,
   index,
@@ -28,6 +29,22 @@ const bytea = customType<{ data: Buffer }>({
 });
 
 const criadoEm = () => timestamp('criado_em', { withTimezone: true }).notNull().defaultNow();
+
+export const statusReserva = pgEnum('status_reserva', ['pendente', 'confirmada', 'cancelada']);
+export const reservas = pgTable('reservas', {
+  id: uuid('id').primaryKey(),
+  unidade: text('unidade').notNull(),
+  data: date('data').notNull(),
+  horario: smallint('horario').notNull(),
+  pessoas: smallint('pessoas').notNull(),
+  nome: text('nome').notNull(),
+  telefone: text('telefone').notNull(),
+  status: statusReserva('status').notNull().default('pendente'),
+  criadoEm: criadoEm(),
+}, (t) => [
+  index('reservas_agenda_idx').on(t.data, t.horario),
+  check('reservas_pessoas_positivas', sql`${t.pessoas} > 0`),
+]).enableRLS();
 
 export const papel = pgEnum('papel', ['admin', 'gestor', 'funcionario', 'atendente']);
 export const statusEmpresa = pgEnum('status_empresa', ['em_analise', 'ativa', 'recusada', 'desativada']);

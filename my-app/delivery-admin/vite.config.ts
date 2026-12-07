@@ -7,7 +7,10 @@ const appConfig = defineConfig({
   plugins: [react(), tailwindcss()],
   css: { postcss: { plugins: [] } },
   resolve: { alias: { '@': path.resolve(__dirname, './src') } },
-  server: { port: 5180, host: true },
+  server: {
+    port: 5180, host: true,
+    proxy: { '/api/painel/reservas': process.env.SITE_DEV_ORIGIN || 'http://127.0.0.1:3000' },
+  },
 });
 
 export default defineConfig(({ mode }) => {

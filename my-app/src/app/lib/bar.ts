@@ -112,13 +112,13 @@ export function formatarHora(minutos: number): string {
   return min === 0 ? `${hora}h` : `${hora}h${String(min).padStart(2, '0')}`;
 }
 
-function somarDias(data: string, dias: number): string {
+export function somarDias(data: string, dias: number): string {
   const calendario = new Date(data);
   calendario.setUTCDate(calendario.getUTCDate() + dias);
   return calendario.toISOString().slice(0, 10);
 }
 
-function janelaNaData(indice: number, data: string): Janela | null {
+export function janelaNaData(indice: number, data: string): Janela | null {
   return fechamentosExcepcionais.has(data) ? null : DIAS[indice].janela;
 }
 
@@ -132,7 +132,7 @@ export function faixaDoDia(indice: number, referencia?: string): string {
 }
 
 /** Data/hora corrente no fuso do bar, independente do fuso de quem acessa. */
-function agoraEmBetim(agora: Date): { dia: number; minutos: number } {
+export function agoraEmBetim(agora: Date): { dia: number; minutos: number } {
   const partes = new Intl.DateTimeFormat('en-US', {
     timeZone: BAR.timeZone,
     weekday: 'short',

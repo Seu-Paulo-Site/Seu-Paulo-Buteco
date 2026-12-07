@@ -4,6 +4,7 @@ const buildPath = '/delivery-admin-build';
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (pathname === '/api/painel/reservas') return NextResponse.next();
   if (pathname === buildPath || pathname.startsWith(`${buildPath}/`)) {
     return new NextResponse(null, { status: 404 });
   }
