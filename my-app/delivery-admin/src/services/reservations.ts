@@ -24,8 +24,14 @@ async function request(query: string, init: RequestInit) {
   return result;
 }
 
-export function listReservations(date: string, signal: AbortSignal): Promise<Reservation[]> {
-  return request(date ? '?' + new URLSearchParams({ data: date }) : '', { method: 'GET', signal });
+export function listReservations(date: string, signal: AbortSignal): Promise<{ lista: Reservation[]; ativas: boolean }> {
+  const params = new URLSearchParams({ incluirConfiguracao: '1' });
+  if (date) params.set('data', date);
+  return request('?' + params, { method: 'GET', signal });
+}
+
+export function setReservationsEnabled(ativas: boolean): Promise<{ ativas: boolean }> {
+  return request('', { method: 'PUT', body: JSON.stringify({ ativas }) });
 }
 
 export async function changeReservation(reserva: Reservation, novo: 'confirmada' | 'cancelada') {

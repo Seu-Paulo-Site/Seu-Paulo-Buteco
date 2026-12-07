@@ -1000,7 +1000,7 @@
   }
 }
 @media (max-width: 480px) {
-  :where(.landing) .site-header nav .nav-location {
+  :where(.landing) .site-header nav:has(a[href="/reservar"]) .nav-location {
     display: none;
   }
 }

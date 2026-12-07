@@ -5,6 +5,7 @@ import { ArrowLeft, BookOpen, MapPin, Phone } from 'lucide-react';
 import { BAR, CARDAPIOS } from '../lib/bar';
 import FormularioReserva from './FormularioReserva';
 import { janelaDeReservas } from './agenda';
+import { reservasAtivas } from './configuracao';
 import '../landing.css';
 import './reservar.css';
 
@@ -16,7 +17,8 @@ export const metadata: Metadata = {
   openGraph: { title: 'Reserve sua mesa · Seu Paulo Buteco', url: '/reservar', images: ['/bar-fachada.jpg'] },
 };
 
-export default function Reservar() {
+export default async function Reservar() {
+  const abertas = await reservasAtivas().catch(() => false);
   return (
     <div className="landing reserva">
       <header className="res-header">
@@ -30,7 +32,10 @@ export default function Reservar() {
         </div>
         <section className="res-panel" aria-label="Pedido de reserva">
           <div className="res-inner">
-            <FormularioReserva janelaInicial={janelaDeReservas()} />
+            {abertas ? <FormularioReserva janelaInicial={janelaDeReservas()} /> : <>
+              <h2 className="res-title">Reservas fechadas no momento</h2>
+              <p className="res-note text-center">Consulte os horários de funcionamento ou fale com a casa.</p>
+            </>}
             <nav className="res-links" aria-label="Informações da casa">
               <a href={CARDAPIOS[0].arquivo} target="_blank" rel="noopener"><BookOpen /> Cardápio</a>
               <Link href="/#visite"><MapPin /> Endereços</Link>

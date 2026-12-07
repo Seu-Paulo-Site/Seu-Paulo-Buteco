@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { getDeliveryConnection } from '@/app/delivery/connection';
 import { dataEmBetim } from '@/app/lib/bar';
 import { db } from '@/firma/db';
-import { reservas } from '@/firma/db/schema';
+import { configuracaoReservas, reservas } from '@/firma/db/schema';
+import { reservasAtivas } from '@/app/reservar/configuracao';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,14 +33,34 @@ export async function GET(request: Request) {
   try {
     const negado = await autorizar(request);
     if (negado) return negado;
-    const data = new URL(request.url).searchParams.get('data');
+    const params = new URL(request.url).searchParams;
+    const data = params.get('data');
     if (data !== null && !z.iso.date().safeParse(data).success) return json({ erro: 'Data inválida.' }, 400);
-    const lista = await db.select().from(reservas)
+    const consulta = db.select().from(reservas)
       .where(data ? eq(reservas.data, data) : gte(reservas.data, dataEmBetim()))
       .orderBy(asc(reservas.data), asc(reservas.horario), asc(reservas.criadoEm));
-    return json(lista);
+    if (params.get('incluirConfiguracao') === '1') {
+      const [lista, ativas] = await Promise.all([consulta, reservasAtivas()]);
+      return json({ lista, ativas });
+    }
+    return json(await consulta);
   } catch {
     return json({ erro: 'Não foi possível carregar as reservas.' }, 503);
+  }
+}
+
+export async function PUT(request: Request) {
+  try {
+    const negado = await autorizar(request);
+    if (negado) return negado;
+    const dados = z.object({ ativas: z.boolean() }).safeParse(await request.json().catch(() => null));
+    if (!dados.success) return json({ erro: 'Informe se as reservas devem estar ativas.' }, 400);
+    const { ativas } = dados.data;
+    await db.insert(configuracaoReservas).values({ id: true, ativas })
+      .onConflictDoUpdate({ target: configuracaoReservas.id, set: { ativas } });
+    return json({ ativas });
+  } catch {
+    return json({ erro: 'Não foi possível alterar a disponibilidade das reservas.' }, 503);
   }
 }
 

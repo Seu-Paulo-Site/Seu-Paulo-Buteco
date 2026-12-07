@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useEffect } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { LinkReserva } from "./ReservasLanding";
 import { enableCanScroll } from "./canScroll";
 
 export default function CanOpening() {
@@ -34,7 +34,7 @@ export default function CanOpening() {
             <a href="#casa">A casa</a>
             <a href="#cardapio">Cardápio</a>
             <a href="#visite" className="nav-location">Onde estamos</a>
-            <Link href="/reservar">Reservar mesa</Link>
+            <LinkReserva />
           </nav>
         </header>
         <div className="can-art" aria-hidden="true">

@@ -43,6 +43,13 @@
       "when": 1796653941086,
       "tag": "0005_capacidade_diaria_pessoas",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796654846668,
+      "tag": "0006_abertura_reservas",
+      "breakpoints": true
     }
   ]
 }

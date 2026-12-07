@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/firma/**": ["./public/logo.png", "./certs/supabase-root-2021.crt"],
     "/reservar": ["./certs/supabase-root-2021.crt"],
+    "/reservar/status": ["./certs/supabase-root-2021.crt"],
     "/api/painel/reservas": ["./certs/supabase-root-2021.crt"],
   },
 

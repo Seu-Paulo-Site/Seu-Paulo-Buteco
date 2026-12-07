@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BAR, CARDAPIOS, UNIDADES } from "./lib/bar";
 import CanOpening from "./components/CanOpening";
+import { LinkReserva, ReservasLanding } from "./components/ReservasLanding";
 import OpeningHours from "./components/OpeningHours";
 import WeeklyLunch from "./components/WeeklyLunch";
 import "./landing.css";
@@ -9,7 +10,7 @@ import "./weekly-agenda.css";
 
 export default function Home() {
   return (
-    <div className="landing">
+    <ReservasLanding><div className="landing">
       <a href="#cardapio" className="skip-link">
         Pular a abertura e ver o cardápio
       </a>
@@ -261,7 +262,7 @@ export default function Home() {
                     ))}
                   </div>
                   <div id="contato" className="visit-actions">
-                    <Link className="button" href="/reservar">Reservar mesa</Link>
+                    <LinkReserva className="button" />
                     <a
                       className="text-link"
                       href={BAR.whatsapp}
@@ -301,7 +302,7 @@ export default function Home() {
               <a href="#casa">A casa</a>
               <a href="#cardapio">Cardápio</a>
               <a href="#visite">Como chegar</a>
-              <Link href="/reservar">Reservar mesa</Link>
+              <LinkReserva />
             </nav>
             <a
               className="instagram"
@@ -321,6 +322,6 @@ export default function Home() {
           </div>
         </div>
       </footer>
-    </div>
+    </div></ReservasLanding>
   );
 }

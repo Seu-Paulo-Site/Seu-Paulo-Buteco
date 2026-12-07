@@ -30,6 +30,11 @@ const bytea = customType<{ data: Buffer }>({
 
 const criadoEm = () => timestamp('criado_em', { withTimezone: true }).notNull().defaultNow();
 
+export const configuracaoReservas = pgTable('configuracao_reservas', {
+  id: boolean('id').primaryKey().default(true),
+  ativas: boolean('ativas').notNull().default(false),
+}, (t) => [check('configuracao_reservas_unica', sql`${t.id}`)]).enableRLS();
+
 export const statusReserva = pgEnum('status_reserva', ['pendente', 'confirmada', 'cancelada']);
 export const reservas = pgTable('reservas', {
   id: uuid('id').primaryKey(),

@@ -1,13 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
-import { expect, test, vi } from 'vitest';
+import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { DIAS, somarDias, UNIDADES } from '@/app/lib/bar';
 import { horariosPara, janelaDeReservas } from '@/app/reservar/agenda';
 import { consultarLugaresLivres, solicitarReserva } from '@/app/reservar/solicitar';
 import { db } from '@/firma/db';
-import { reservas } from '@/firma/db/schema';
+import { configuracaoReservas, reservas } from '@/firma/db/schema';
 
 vi.mock('@/firma/lib/ip', () => ({ ipDoCliente: async () => 'reservas-teste-local' }));
+beforeAll(async () => { await db.update(configuracaoReservas).set({ ativas: true }); });
+afterAll(async () => { await db.update(configuracaoReservas).set({ ativas: false }); });
 
 test('o calendário usa o fuso da casa e respeita o horário de fechamento', () => {
   const janela = janelaDeReservas(new Date('2026-12-08T15:00:00Z'));

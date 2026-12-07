@@ -55,6 +55,9 @@ export async function solicitarReserva(entrada: unknown) {
     return { sucesso: true } as const;
   } catch (e) {
     const causa = e instanceof Error ? e.cause : undefined;
+    if (causa && typeof causa === 'object' && 'constraint' in causa && causa.constraint === 'reservas_desativadas') {
+      return { erro: 'As reservas foram desativadas. A casa não está recebendo novos pedidos de mesa.' };
+    }
     if (causa && typeof causa === 'object' && 'constraint' in causa && causa.constraint === 'reservas_capacidade_diaria' && 'detail' in causa) {
       return { livres: Number(causa.detail), erro: 'Os lugares disponíveis nesse dia já não comportam o grupo. Escolha outra data.' };
     }
