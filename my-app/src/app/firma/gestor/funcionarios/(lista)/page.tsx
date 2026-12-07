@@ -12,7 +12,7 @@ import Copiar from '@/firma/ui/Copiar';
 import Dialogo from '@/firma/ui/Dialogo';
 import { Cabecalho } from '@/firma/ui/Painel';
 import Vazio from '@/firma/ui/Vazio';
-import { Importar, NovoFuncionario } from '../_partes/Formularios';
+import { Importar, NovoFuncionario } from '../../_partes/Formularios';
 
 export const metadata: Metadata = { title: 'Funcionários' };
 

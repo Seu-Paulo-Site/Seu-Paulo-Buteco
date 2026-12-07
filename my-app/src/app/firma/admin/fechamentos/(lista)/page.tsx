@@ -10,7 +10,7 @@ import { totaisPorEmpresa } from '@/firma/servicos/consultas';
 import { SeletorMes, STATUS_FECHAMENTO } from '@/firma/ui/Extrato';
 import { Cabecalho } from '@/firma/ui/Painel';
 import Vazio from '@/firma/ui/Vazio';
-import AcoesFechamento from './AcoesFechamento';
+import AcoesFechamento from '../AcoesFechamento';
 
 export const metadata: Metadata = { title: 'Fechamentos' };
 
