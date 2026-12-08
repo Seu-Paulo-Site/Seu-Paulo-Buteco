@@ -3,12 +3,13 @@
 import { Star } from 'lucide-react';
 import { useActionState, useState } from 'react';
 import { avaliar } from '@/firma/acoes/funcionario';
-import { Enviar } from '@/firma/ui/Formulario';
+import { Enviar, useEnvioSemLimpar } from '@/firma/ui/Formulario';
 
 /** Avaliação rápida: estrelas e, se quiser, um comentário. */
 export default function Avaliar({ refeicaoId, prato, quando }: { refeicaoId: string; prato: string | null; quando: string }) {
   const [nota, setNota] = useState(0);
   const [estado, acao] = useActionState(avaliar, null);
+  const enviar = useEnvioSemLimpar(acao);
   if (estado?.ok) {
     return <p className="f-aviso-ok">{estado.ok}</p>;
   }
@@ -18,7 +19,7 @@ export default function Avaliar({ refeicaoId, prato, quando }: { refeicaoId: str
         Como tava o almoço de {quando}?
       </h2>
       {prato && <p className="mt-1 text-sm text-cream/55">{prato}</p>}
-      <form action={acao} className="mt-4 flex flex-col gap-4">
+      <form action={acao} onSubmit={enviar} className="mt-4 flex flex-col gap-4">
         <input type="hidden" name="refeicaoId" value={refeicaoId} />
         <input type="hidden" name="nota" value={nota} />
         <div className="flex gap-1" role="radiogroup" aria-label="Nota de 1 a 5">

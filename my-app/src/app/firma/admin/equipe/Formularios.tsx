@@ -1,12 +1,14 @@
 'use client';
 
 import { useActionState } from 'react';
-import { criarAtendente, criarTablet } from '@/firma/acoes/admin';
+import { criarAtendente, criarTablet, gerarLinkSenhaEquipe } from '@/firma/acoes/admin';
 import Campo from '@/firma/ui/Campo';
-import { Enviar, Formulario } from '@/firma/ui/Formulario';
+import Copiar from '@/firma/ui/Copiar';
+import { Enviar, Formulario, useEnvioSemLimpar } from '@/firma/ui/Formulario';
 
 export function CodigoTablet({ id }: { id?: string }) {
   const [estado, acao] = useActionState(criarTablet, null);
+  const enviar = useEnvioSemLimpar(acao);
   if (estado?.codigo) {
     return (
       <div className="flex flex-col gap-4">
@@ -16,8 +18,9 @@ export function CodigoTablet({ id }: { id?: string }) {
     );
   }
   return (
-    <form action={acao} className="flex flex-col gap-4">
-      {id ? <input type="hidden" name="id" value={id} /> : <Campo rotulo="Nome do tablet" name="nome" placeholder="Ex.: Balcão da entrada" required />}
+    <form action={acao} onSubmit={enviar} className="flex flex-col gap-4">
+      {/* id próprio: o formulário de pessoa, na mesma página, também tem um campo "nome" */}
+      {id ? <input type="hidden" name="id" value={id} /> : <Campo id="tablet-nome" rotulo="Nome do tablet" name="nome" placeholder="Ex.: Balcão da entrada" required />}
       <p className="text-sm text-cream/55">Gera um código de 6 números que vale por 15 minutos. Pareando de novo, o aparelho antigo perde o acesso.</p>
       <Enviar>Gerar código</Enviar>
       {estado?.erro && <p className="f-erro">{estado.erro}</p>}
@@ -28,9 +31,17 @@ export function CodigoTablet({ id }: { id?: string }) {
 export function NovoAtendente() {
   return (
     <Formulario acao={criarAtendente} className="flex flex-col gap-4">
-      <Campo rotulo="Nome" name="nome" required />
+      <Campo id="pessoa-nome" rotulo="Nome" name="nome" required />
       <Campo rotulo="E-mail" name="email" type="email" required />
-      <Campo rotulo="Senha inicial" name="senha" type="password" autoComplete="new-password" minLength={8} required ajuda="Combine com a pessoa e peça para não anotar no balcão." />
+      <Campo
+        rotulo="Senha inicial"
+        name="senha"
+        type="password"
+        autoComplete="new-password"
+        minLength={8}
+        required
+        ajuda="Pelo menos 8 caracteres, misturando letras com números ou símbolos. Combine com a pessoa e peça para não anotar no balcão."
+      />
       <div>
         <label className="f-label" htmlFor="papel">Acesso</label>
         <select id="papel" name="papel" className="f-input" defaultValue="atendente">
@@ -40,5 +51,23 @@ export function NovoAtendente() {
       </div>
       <Enviar>Criar acesso</Enviar>
     </Formulario>
+  );
+}
+
+/** Link de uso único para a pessoa criar uma senha nova (esqueceu ou precisa trocar). */
+export function LinkSenhaEquipe({ id }: { id: string }) {
+  const [estado, acao] = useActionState(gerarLinkSenhaEquipe, null);
+  return (
+    <form action={acao} className="flex flex-col items-end gap-3">
+      <input type="hidden" name="id" value={id} />
+      <Enviar className="f-btn f-btn-fantasma f-btn-pequeno">Link de senha nova</Enviar>
+      {estado && (
+        <div aria-live="polite" className="flex flex-col items-end gap-2 text-right">
+          {estado.erro && <p className="f-erro">{estado.erro}</p>}
+          {estado.ok && <p className="f-aviso-ok">{estado.ok}</p>}
+          {estado.link && <Copiar texto={estado.link} rotulo="Copiar link" />}
+        </div>
+      )}
+    </form>
   );
 }

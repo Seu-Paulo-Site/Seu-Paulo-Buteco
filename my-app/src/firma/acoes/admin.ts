@@ -1,15 +1,16 @@
 'use server';
 
 import { randomInt } from 'node:crypto';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
-import { z } from 'zod';
+import { senhaNova, z } from '../lib/validacao';
 import { db } from '../db';
 import { empresas, pratosDoDia, tablets, usuarios } from '../db/schema';
 import { auditar } from '../lib/auditoria';
 import { derrubarSessoes, exigir, hashSenha } from '../lib/auth';
 import { sha256, tokenAleatorio } from '../lib/cripto';
 import { enviarEmail, urlPublica } from '../lib/email';
+import { criarLink } from '../lib/links';
 import { paraCentavos, primeiroNome } from '../lib/formatos';
 import { paraMinutos } from '../lib/tempo';
 import { cancelarRefeicao } from '../servicos/checkin';
@@ -27,7 +28,13 @@ export async function decidirEmpresa(dados: FormData) {
   const status = z.enum(['ativa', 'recusada', 'desativada']).parse(dados.get('status'));
   const [e] = await db
     .update(empresas)
-    .set({ status, ...(status === 'ativa' ? { aprovadaEm: new Date(), aprovadaPor: a.id } : {}) })
+    // A data e o autor da aprovação ficam os da primeira vez: reativar não reescreve a história.
+    .set({
+      status,
+      ...(status === 'ativa'
+        ? { aprovadaEm: sql`coalesce(${empresas.aprovadaEm}, now())`, aprovadaPor: sql`coalesce(${empresas.aprovadaPor}, ${a.id}::uuid)` }
+        : {}),
+    })
     .where(eq(empresas.id, id))
     .returning();
   if (!e) return;
@@ -148,7 +155,7 @@ export async function cancelar(_: Estado, dados: FormData): Promise<Estado> {
 const atendenteSchema = z.object({
   nome: z.string().trim().min(3, 'Nome do atendente.').max(80),
   email: z.email('E-mail inválido.'),
-  senha: z.string().min(8, 'Senha com pelo menos 8 caracteres.').max(128),
+  senha: senhaNova,
   papel: z.enum(['atendente', 'admin']),
 });
 
@@ -180,6 +187,35 @@ export async function alternarUsuario(dados: FormData) {
   if (!ativo) await derrubarSessoes(id);
   await auditar(db, a, ativo ? 'equipe.ativado' : 'equipe.desativado', { entidade: 'usuario', entidadeId: id });
   revalidatePath('/firma/admin/equipe');
+}
+
+export type EstadoLinkSenha = (EstadoBase & { link?: string }) | null;
+
+/**
+ * Link de uso único (24 h) para a pessoa criar uma senha nova: atendente, outra pessoa
+ * do restaurante ou o RH de uma empresa. A própria senha se troca em "Minha conta".
+ */
+export async function gerarLinkSenhaEquipe(_: EstadoLinkSenha, dados: FormData): Promise<EstadoLinkSenha> {
+  const a = await admin();
+  const id = idSchema.safeParse(dados.get('id'));
+  if (!id.success) return { erro: 'Pessoa não encontrada.' };
+  if (id.data === a.id) return { erro: 'Para a sua própria senha, use Minha conta.' };
+  const [alvo] = await db
+    .select()
+    .from(usuarios)
+    .where(and(eq(usuarios.id, id.data), inArray(usuarios.papel, ['gestor', 'atendente', 'admin'])));
+  if (!alvo) return { erro: 'Pessoa não encontrada.' };
+  if (!alvo.ativo) return { erro: 'Esse acesso está desativado. Reative antes de mandar o link.' };
+  const link = await criarLink(alvo.id, 'redefinicao');
+  await auditar(db, a, 'equipe.link_senha', { entidade: 'usuario', entidadeId: alvo.id, empresaId: alvo.empresaId });
+  if (alvo.email) {
+    await enviarEmail({
+      para: alvo.email,
+      assunto: 'Link para trocar sua senha',
+      texto: `Oi, ${primeiroNome(alvo.nome)}! Use este link para criar uma senha nova no Seu Paulo Empresas. Ele vale por 24 horas e só funciona uma vez:\n\n${link}`,
+    });
+  }
+  return { ok: alvo.email ? 'Link criado e enviado por e-mail. Vale por 24 horas.' : 'Link criado. Vale por 24 horas.', link };
 }
 
 export type EstadoTablet = (EstadoBase & { codigo?: string }) | null;

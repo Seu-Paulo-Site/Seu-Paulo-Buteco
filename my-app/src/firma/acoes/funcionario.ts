@@ -1,13 +1,13 @@
 'use server';
 
-import { and, eq, inArray, isNotNull, ne } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { z } from 'zod';
+import { z } from '../lib/validacao';
 import { db } from '../db';
 import { arquivos, avaliacoes, confirmacoes, empresas, funcionarios, refeicoes, sessoes, usuarios } from '../db/schema';
 import { auditar } from '../lib/auditoria';
-import { conferirSenha, encerrarSessao, exigir, hashSenha } from '../lib/auth';
+import { encerrarSessao, exigir } from '../lib/auth';
 import { agora, momento, somarDias } from '../lib/tempo';
 import type { Estado } from '../ui/Formulario';
 
@@ -61,24 +61,6 @@ export async function avaliar(_: Estado, dados: FormData): Promise<Estado> {
   await auditar(db, { id: u.id, papel: 'funcionario' }, 'refeicao.avaliada', { entidade: 'refeicao', entidadeId: ref.id, empresaId: f.empresaId });
   revalidatePath('/firma/eu', 'layout');
   return { ok: r.data.nota >= 4 ? 'Valeu demais! A cozinha agradece.' : 'Valeu pela sinceridade. A gente vai melhorar.' };
-}
-
-const senhaSchema = z.object({
-  atual: z.string().min(1, 'Digite a senha atual.'),
-  nova: z.string().min(8, 'A senha nova precisa de 8 caracteres ou mais.').max(128),
-});
-
-export async function trocarSenha(_: Estado, dados: FormData): Promise<Estado> {
-  const { u } = await eu();
-  const r = senhaSchema.safeParse(Object.fromEntries(dados));
-  if (!r.success) return { erro: r.error.issues[0].message };
-  const [atual] = await db.select({ senhaHash: usuarios.senhaHash }).from(usuarios).where(eq(usuarios.id, u.id));
-  if (!(await conferirSenha(atual.senhaHash, r.data.atual))) return { erro: 'A senha atual não confere.' };
-  await db.update(usuarios).set({ senhaHash: await hashSenha(r.data.nova) }).where(eq(usuarios.id, u.id));
-  // derruba os outros aparelhos, mantém este
-  await db.delete(sessoes).where(and(eq(sessoes.usuarioId, u.id), ne(sessoes.id, u.sessaoId)));
-  await auditar(db, { id: u.id, papel: 'funcionario' }, 'senha.trocada');
-  return { ok: 'Senha trocada. Os outros aparelhos vão pedir login de novo.', resetar: true };
 }
 
 /**

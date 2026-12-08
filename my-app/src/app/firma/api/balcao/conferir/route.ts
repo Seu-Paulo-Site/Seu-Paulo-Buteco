@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/firma/lib/validacao';
 import { rota } from '@/firma/lib/api';
 import { alvoSchema, balcao } from '@/firma/servicos/balcao';
 import { conferir } from '@/firma/servicos/checkin';

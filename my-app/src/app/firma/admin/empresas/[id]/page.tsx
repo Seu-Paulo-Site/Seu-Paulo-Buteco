@@ -1,5 +1,9 @@
+import { and, asc, eq } from 'drizzle-orm';
 import { ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
+import { LinkSenhaEquipe } from '@/app/firma/admin/equipe/Formularios';
+import { db } from '@/firma/db';
+import { usuarios } from '@/firma/db/schema';
 import { exigir } from '@/firma/lib/auth';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -21,6 +25,11 @@ export default async function ConfigEmpresa({ params }: { params: Promise<{ id: 
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const e = await empresa(id);
   if (!e) notFound();
+  const rh = await db
+    .select({ id: usuarios.id, nome: usuarios.nome, email: usuarios.email, ativo: usuarios.ativo })
+    .from(usuarios)
+    .where(and(eq(usuarios.empresaId, e.id), eq(usuarios.papel, 'gestor')))
+    .orderBy(asc(usuarios.nome));
 
   return (
     <>
@@ -46,6 +55,26 @@ export default async function ConfigEmpresa({ params }: { params: Promise<{ id: 
           </BotaoAcao>
         )}
       </header>
+
+      {rh.length > 0 && (
+        <section className="f-card mb-6" aria-labelledby="acesso-rh">
+          <h2 id="acesso-rh" className="text-lg font-semibold">
+            Acesso do RH
+          </h2>
+          <p className="mt-1 text-sm text-cream/55">Esqueceu a senha? Gere um link de uso único (vale 24 horas) e mande para a pessoa.</p>
+          <ul className="mt-4 flex flex-col divide-y divide-cream/8">
+            {rh.map((g) => (
+              <li key={g.id} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                  <p className={g.ativo ? 'font-medium' : 'font-medium text-cream/40 line-through'}>{g.nome}</p>
+                  <p className="text-[0.8125rem] text-cream/50">{g.email}</p>
+                </div>
+                {g.ativo && <LinkSenhaEquipe id={g.id} />}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <Formulario acao={salvarEmpresa} className="grid gap-6 lg:grid-cols-2">
         <input type="hidden" name="id" value={e.id} />

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/firma/lib/validacao';
 import { rota } from '@/firma/lib/api';
 import { exigirApi } from '@/firma/lib/auth';
 import { gerarPdfFechamento } from '@/firma/relatorios/pdf';

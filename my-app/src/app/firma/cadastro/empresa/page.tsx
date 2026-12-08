@@ -44,7 +44,7 @@ export default function CadastroEmpresa() {
             autoComplete="new-password"
             minLength={8}
             required
-            ajuda="Pelo menos 8 caracteres."
+            ajuda="Pelo menos 8 caracteres, misturando letras com números ou símbolos."
           />
         </fieldset>
         <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">

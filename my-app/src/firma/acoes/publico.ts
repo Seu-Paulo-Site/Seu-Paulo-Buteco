@@ -2,7 +2,7 @@
 
 import { and, eq, sql } from 'drizzle-orm';
 import { redirect } from 'next/navigation';
-import { z } from 'zod';
+import { senhaNova, z } from '../lib/validacao';
 import { db } from '../db';
 import { arquivos, empresas, funcionarios, links, usuarios } from '../db/schema';
 import { auditar } from '../lib/auditoria';
@@ -19,10 +19,7 @@ import { gerarCodigoConvite } from '../servicos/empresas';
 import { VERSAO_TERMO } from '../lib/lgpd';
 
 
-const senhaSchema = z
-  .string()
-  .min(8, 'A senha precisa de pelo menos 8 caracteres.')
-  .max(128, 'Senha comprida demais.');
+const senhaSchema = senhaNova;
 
 const primeiroErro = (e: z.ZodError) => e.issues[0]?.message ?? 'Confere os dados e tenta de novo.';
 
@@ -35,14 +32,18 @@ export async function entrar(_: Estado, dados: FormData): Promise<Estado> {
   const senha = String(dados.get('senha') ?? '');
   if (!identificador || !senha) return { erro: 'Preencha o CPF (ou e-mail) e a senha.' };
 
-  // Limite por conta e por IP: 8 tentativas a cada 15 minutos.
-  const chaveConta = `login:${hmac('limite', identificador.toLowerCase(), 12)}`;
+  const digitos = soDigitos(identificador);
+  const porCpf = digitos.length === 11 && !identificador.includes('@');
+
+  // Limite por conta e por IP: 8 tentativas a cada 15 minutos. A chave da conta usa o
+  // CPF só com os números (ou o e-mail em minúsculas): escrever o mesmo CPF com ou sem
+  // pontos não abre um contador novo.
+  const conta = porCpf ? `cpf:${digitos}` : `email:${identificador.toLowerCase()}`;
+  const chaveConta = `login:${hmac('limite', conta, 12)}`;
   const chaveIp = `login-ip:${hmac('limite', await ip(), 12)}`;
   const [okConta, okIp] = await Promise.all([dentroDoLimite(chaveConta, 8, 900), dentroDoLimite(chaveIp, 40, 900)]);
   if (!okConta || !okIp) return { erro: 'Muitas tentativas. Espera uns 15 minutos e tenta de novo.' };
 
-  const digitos = soDigitos(identificador);
-  const porCpf = digitos.length === 11 && !identificador.includes('@');
   if (porCpf && !cpfValido(digitos)) return { erro: 'Esse CPF não parece válido. Confere os números.' };
 
   const [u] = await db
@@ -66,9 +67,9 @@ export async function entrar(_: Estado, dados: FormData): Promise<Estado> {
 
 const empresaSchema = z.object({
   cnpj: z.string().refine(cnpjValido, 'CNPJ inválido. Confere os números.'),
-  razaoSocial: z.string().trim().min(3, 'Informe a razão social.').max(160),
-  nomeFantasia: z.string().trim().min(2, 'Informe o nome fantasia.').max(80),
-  responsavel: z.string().trim().min(3, 'Informe o nome do responsável.').max(120),
+  razaoSocial: z.string().trim().min(3, 'Informe a razão social.').max(160, 'Razão social: use no máximo 160 caracteres.'),
+  nomeFantasia: z.string().trim().min(2, 'Informe o nome fantasia.').max(80, 'Nome fantasia: use no máximo 80 caracteres.'),
+  responsavel: z.string().trim().min(3, 'Informe o nome do responsável.').max(120, 'Nome do responsável: use no máximo 120 caracteres.'),
   email: z.email('E-mail inválido.').max(160),
   telefone: z.string().refine((t) => [10, 11].includes(soDigitos(t).length), 'Telefone com DDD, por favor.'),
   senha: senhaSchema,

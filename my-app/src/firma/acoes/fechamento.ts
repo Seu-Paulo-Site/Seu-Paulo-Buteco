@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { z } from 'zod';
+import { z } from '../lib/validacao';
 import { exigir } from '../lib/auth';
 import { enviarFechamento, gerarFechamento, mudarStatusFechamento } from '../servicos/fechamento';
 import type { Estado } from '../ui/Formulario';

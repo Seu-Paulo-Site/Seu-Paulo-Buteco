@@ -3,7 +3,7 @@
 import ExcelJS from 'exceljs';
 import { and, eq, isNull } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
-import { z } from 'zod';
+import { z } from '../lib/validacao';
 import { db } from '../db';
 import { convidados, empresas, funcionarios, usuarios } from '../db/schema';
 import { auditar } from '../lib/auditoria';

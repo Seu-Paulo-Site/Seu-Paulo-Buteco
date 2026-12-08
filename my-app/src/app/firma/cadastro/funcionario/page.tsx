@@ -38,7 +38,7 @@ export default async function CadastroFuncionario({ searchParams }: { searchPara
           autoComplete="new-password"
           minLength={8}
           required
-          ajuda="Pelo menos 8 caracteres. Você entra com o CPF e essa senha."
+          ajuda="Pelo menos 8 caracteres, misturando letras com números ou símbolos. Você entra com o CPF e essa senha."
         />
         <Termo />
         <Enviar className="f-btn f-btn-primario f-btn-grande mt-2 w-full">Criar meu cadastro</Enviar>

@@ -1,6 +1,6 @@
 import { Download } from 'lucide-react';
 import type { Metadata } from 'next';
-import { excluirMeusDados, trocarSenha } from '@/firma/acoes/funcionario';
+import { excluirMeusDados } from '@/firma/acoes/funcionario';
 import { exigir } from '@/firma/lib/auth';
 import { decifrar } from '@/firma/lib/cripto';
 import { formatarCpf, formatarTelefone } from '@/firma/lib/formatos';
@@ -11,6 +11,7 @@ import Avatar from '@/firma/ui/Avatar';
 import Campo from '@/firma/ui/Campo';
 import Dialogo from '@/firma/ui/Dialogo';
 import { Enviar, Formulario } from '@/firma/ui/Formulario';
+import TrocarSenha from '@/firma/ui/TrocarSenha';
 
 export const metadata: Metadata = { title: 'Minha conta' };
 
@@ -48,11 +49,7 @@ export default async function Conta() {
         <h2 id="senha" className="mb-4 text-lg font-semibold">
           Trocar senha
         </h2>
-        <Formulario acao={trocarSenha} className="flex flex-col gap-4">
-          <Campo rotulo="Senha atual" name="atual" type="password" autoComplete="current-password" required />
-          <Campo rotulo="Senha nova" name="nova" type="password" autoComplete="new-password" minLength={8} required />
-          <Enviar className="f-btn f-btn-fantasma">Trocar senha</Enviar>
-        </Formulario>
+        <TrocarSenha />
       </section>
 
       <section className="f-card" aria-labelledby="dados">

@@ -8,6 +8,7 @@ import {
   FileSpreadsheet,
   Gauge,
   History,
+  KeyRound,
   QrCode,
   ScrollText,
   Settings,
@@ -36,6 +37,7 @@ const ICONES = {
   historico: History,
   qr: QrCode,
   ajustes: Settings,
+  conta: KeyRound,
 } satisfies Record<string, LucideIcon>;
 
 export type ItemNav = { href: string; nome: string; icone: keyof typeof ICONES; selo?: number };

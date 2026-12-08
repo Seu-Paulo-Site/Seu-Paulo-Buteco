@@ -52,6 +52,7 @@ export default async function LayoutGestor({ children }: { children: React.React
         { href: '/firma/gestor/convidados', nome: 'Convidados', icone: 'convidados' },
         { href: '/firma/gestor/extrato', nome: 'Extrato do mês', icone: 'extrato' },
         { href: '/firma/gestor/empresa', nome: 'Empresa', icone: 'ajustes' },
+        { href: '/firma/gestor/conta', nome: 'Minha conta', icone: 'conta' },
       ]}
     >
       {children}

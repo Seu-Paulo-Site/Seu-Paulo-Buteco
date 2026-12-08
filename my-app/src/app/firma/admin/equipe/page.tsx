@@ -9,7 +9,7 @@ import BotaoAcao from '@/firma/ui/BotaoAcao';
 import Dialogo from '@/firma/ui/Dialogo';
 import { Cabecalho } from '@/firma/ui/Painel';
 import Vazio from '@/firma/ui/Vazio';
-import { CodigoTablet, NovoAtendente } from './Formularios';
+import { CodigoTablet, LinkSenhaEquipe, NovoAtendente } from './Formularios';
 
 export const metadata: Metadata = { title: 'Balcão e equipe' };
 
@@ -83,9 +83,12 @@ export default async function Equipe() {
                   </p>
                 </div>
                 {p.id !== eu.id && (
-                  <BotaoAcao acao={alternarUsuario} campos={{ id: p.id, papel: p.papel, ativo: p.ativo ? 'nao' : 'sim' }}>
-                    {p.ativo ? 'Desativar' : 'Reativar'}
-                  </BotaoAcao>
+                  <div className="flex flex-wrap items-start justify-end gap-2">
+                    {p.ativo && <LinkSenhaEquipe id={p.id} />}
+                    <BotaoAcao acao={alternarUsuario} campos={{ id: p.id, papel: p.papel, ativo: p.ativo ? 'nao' : 'sim' }}>
+                      {p.ativo ? 'Desativar' : 'Reativar'}
+                    </BotaoAcao>
+                  </div>
                 )}
               </li>
             ))}

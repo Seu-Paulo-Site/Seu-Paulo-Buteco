@@ -14,7 +14,7 @@ export default async function Ativar({ searchParams }: { searchParams: Promise<{
   const link = token ? await lerLink(token) : null;
   if (!link) {
     return (
-      <Publica titulo="Link vencido" descricao="Esse link já foi usado ou passou do prazo. Peça um novo para o RH da sua empresa.">
+      <Publica titulo="Link vencido" descricao="Esse link já foi usado ou passou do prazo. Peça um novo para quem te mandou (o RH da sua empresa ou o Seu Paulo).">
         <Link href="/firma/entrar" className="f-btn f-btn-fantasma">
           Ir para o login
         </Link>
@@ -40,7 +40,7 @@ export default async function Ativar({ searchParams }: { searchParams: Promise<{
           autoComplete="new-password"
           minLength={8}
           required
-          ajuda="Pelo menos 8 caracteres."
+          ajuda="Pelo menos 8 caracteres, misturando letras com números ou símbolos."
         />
         <Campo rotulo="Repita a senha" name="confirmacao" type="password" autoComplete="new-password" required />
         {ativacao && <Termo />}

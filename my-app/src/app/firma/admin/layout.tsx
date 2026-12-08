@@ -19,6 +19,7 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
         { href: '/firma/admin/fechamentos', nome: 'Fechamentos', icone: 'fechamento' },
         { href: '/firma/admin/equipe', nome: 'Balcão e equipe', icone: 'equipe' },
         { href: '/firma/admin/auditoria', nome: 'Auditoria', icone: 'auditoria' },
+        { href: '/firma/admin/conta', nome: 'Minha conta', icone: 'conta' },
       ]}
     >
       {children}

@@ -1,5 +1,5 @@
 import { inArray } from 'drizzle-orm';
-import { z } from 'zod';
+import { z } from '@/firma/lib/validacao';
 import { db } from '@/firma/db';
 import { arquivos } from '@/firma/db/schema';
 import { rota } from '@/firma/lib/api';

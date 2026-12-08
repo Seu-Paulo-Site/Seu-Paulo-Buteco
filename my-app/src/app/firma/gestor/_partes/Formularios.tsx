@@ -9,7 +9,7 @@ import {
   type EstadoNovo,
 } from '@/firma/acoes/gestor';
 import Copiar from '@/firma/ui/Copiar';
-import { Enviar } from '@/firma/ui/Formulario';
+import { Enviar, useEnvioSemLimpar } from '@/firma/ui/Formulario';
 
 function Retorno({ estado }: { estado: EstadoNovo | null }) {
   if (!estado) return null;
@@ -24,12 +24,13 @@ function Retorno({ estado }: { estado: EstadoNovo | null }) {
 
 export function NovoFuncionario() {
   const [estado, acao] = useActionState(adicionarFuncionario, null);
+  const enviar = useEnvioSemLimpar(acao);
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (estado?.resetar) ref.current?.reset();
   }, [estado]);
   return (
-    <form ref={ref} action={acao} className="flex flex-col gap-4" noValidate>
+    <form ref={ref} action={acao} onSubmit={enviar} className="flex flex-col gap-4" noValidate>
       <p className="text-sm leading-relaxed text-cream/60">
         Quem você cadastra aqui já entra liberado. A pessoa só precisa criar a senha pelo link.
       </p>
@@ -63,8 +64,9 @@ export function NovoFuncionario() {
 
 export function Importar() {
   const [estado, acao] = useActionState<EstadoImportacao | null, FormData>(importarFuncionarios, null);
+  const enviar = useEnvioSemLimpar(acao);
   return (
-    <form action={acao} className="flex flex-col gap-4">
+    <form action={acao} onSubmit={enviar} className="flex flex-col gap-4">
       <p className="text-sm leading-relaxed text-cream/60">
         Uma planilha (.xlsx ou .csv) com uma pessoa por linha. A primeira linha tem os títulos:{' '}
         <strong className="text-cream/85">nome</strong> e <strong className="text-cream/85">cpf</strong> são obrigatórios;{' '}

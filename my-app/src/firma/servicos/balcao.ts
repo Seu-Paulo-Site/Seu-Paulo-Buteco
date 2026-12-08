@@ -1,6 +1,6 @@
 import 'server-only';
 import { and, asc, eq, ilike, sql } from 'drizzle-orm';
-import { z } from 'zod';
+import { z } from '../lib/validacao';
 import { db } from '../db';
 import { empresas, funcionarios, tablets, usuarios } from '../db/schema';
 import { exigirBalcaoApi, exigirMesmaOrigem } from '../lib/auth';
